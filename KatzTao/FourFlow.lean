@@ -31,13 +31,19 @@ theorem iterate {A B : Law} {l x y s t n q : ℝ} (F : Marked A B l y n q (x+s))
 
 variable {Ω : Type}
 
-theorem weighted_injective (P : FinProb Ω) (X Y : Ω → ℝ)
+/-- Expose the marked law and its link to the original support. -/
+theorem marked (P : FinProb Ω) (X Y : Ω → ℝ)
     (diff : ∀ i ∈ P.supp, ∀ j ∈ P.supp, X i-Y i = X j-Y j →
       X i = X j ∧ Y i = Y j)
     {i m s₀ t₀ : ℝ} (hx : ent P X ≤ i) (hy : ent P Y ≤ m)
     (hs : ent P (fun p => X p + Y p) ≤ s₀)
     (ht : ent P (fun p => X p + 2*Y p) ≤ t₀) :
-    1702*ent P (X ⋈ₑ Y) ≤ 857*i+845*m+849*s₀+427*t₀ := by
+    let l := ent P (X ⋈ₑ Y)
+    let n := 2*i+m+s₀+t₀-2*l
+    let q := n+m+s₀-2*l
+    ∃ (A B : Law) (F : Marked A B l m n q (i+s₀)),
+      SameLaw F.F.D.P (F.x ⋈ₑ F.y) P (X ⋈ₑ Y) ∧
+      ∀ j ∈ F.F.D.P.supp, ∃ k ∈ P.supp, F.x j = X k ∧ F.y j = Y k := by
   let l := ent P (X ⋈ₑ Y)
   let n := 2*i+m+s₀+t₀-2*l
   let q := n+m+s₀-2*l
@@ -132,8 +138,7 @@ theorem weighted_injective (P : FinProb Ω) (X Y : Ω → ℝ)
   let F : Bridge A B l m n q :=
     ⟨D,ha,hb,seed.trans (j.entL (a ⋈ₑ b)).ge,
      (j.entL (fun p => a p-b p)).le.trans short,(j.entL (fun p => a p+b p)).trans mid⟩
-  suffices Nonempty (Marked A B l m n q (i+s₀)) from iterate this.some rfl rfl
-  refine ⟨F,fun p => r p.2,fun p => z p.2,?_,?_,?_,?_,?_⟩
+  refine ⟨A,B,⟨F,fun p => r p.2,fun p => z p.2,?_,?_,?_,?_,?_⟩,?_,?_⟩
   · intro i hi
     change b i.1 = a i.1 - 2*z i.2
     rw [(j.mem _ hi).2.2]
@@ -166,6 +171,19 @@ theorem weighted_injective (P : FinProb Ω) (X Y : Ω → ℝ)
     change ent Q (a ⋈ₑ b) + ent Q (r ⋈ₑ z) - ent Q z -
       ent R (fun p => ((a p.1,b p.1),r p.2,z p.2)) = 0 at eq
     linarith only [eq,seed,hz',hrz]
+  · exact chain (j.right.map (r ⋈ₑ z)) (h.right.map (X ⋈ₑ Y))
+  · intro p hp
+    exact ⟨p.2.2,(h.mem _ (j.mem p hp).2.1).2.1,rfl,rfl⟩
+
+theorem weighted_injective (P : FinProb Ω) (X Y : Ω → ℝ)
+    (diff : ∀ i ∈ P.supp, ∀ j ∈ P.supp, X i-Y i = X j-Y j →
+      X i = X j ∧ Y i = Y j)
+    {i m s₀ t₀ : ℝ} (hx : ent P X ≤ i) (hy : ent P Y ≤ m)
+    (hs : ent P (fun p => X p + Y p) ≤ s₀)
+    (ht : ent P (fun p => X p + 2*Y p) ≤ t₀) :
+    1702*ent P (X ⋈ₑ Y) ≤ 857*i+845*m+849*s₀+427*t₀ := by
+  obtain ⟨_,_,F,_⟩ := marked P X Y diff hx hy hs ht
+  exact iterate F rfl rfl
 
 theorem entropy (P : FinProb Ω) (X Y : Ω → ℝ)
     (diff : ∀ i ∈ P.supp, ∀ j ∈ P.supp, X i-Y i = X j-Y j →

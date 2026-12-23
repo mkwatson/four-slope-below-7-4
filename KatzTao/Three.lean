@@ -53,11 +53,13 @@ theorem saving_pos {m : ℝ} (hm : 1 < m) : 0 < saving m := by
   have he : 0 < log (ratio m)-1+1/ratio m := by rw [one_div]; linarith
   positivity
 
-private lemma from_log {A L M : ℝ} (hM : 1 ≤ M) (hA : 0 < A) (ha : A ≤ M)
+lemma ratio_ge_one {M : ℝ} (hM : 1 ≤ M) : 1 ≤ ratio M := (basic hM).1
+
+lemma from_log_gain {A L M g : ℝ} (hg : g ≤ 1) (hM : 1 ≤ M) (hA : 0 < A) (ha : A ≤ M)
     (hL : 0 < L) (hU : L ≤ M^exponent)
-    (h : 2985125*log L + 623574*(log (ratio M)*(A/L)) ≤
+    (h : 2985125*log L + 267387*g + 623574*(log (ratio M)*(A/L)) ≤
       2049390*log A + 3386192*log M + 623574*((ratio M-1)/M)) :
-    L + saving M ≤ M^exponent := by
+    L + saving M + 267387/2985125*L*g ≤ M^exponent := by
   let U := M^exponent
   let r := ratio M
   have hm : 0 < M := by linarith
@@ -69,9 +71,9 @@ private lemma from_log {A L M : ℝ} (hM : 1 ≤ M) (hA : 0 < A) (ha : A ≤ M)
   have bound := (le_div_iff₀ hm).mp hlog
   have nonneg : 0 ≤ M*(1-1/r) :=
     h₀ ▸ div_nonneg (mul_nonneg hu.le (sub_nonneg.mpr hr)) hm.le
-  change L + 623574/2985125*M*(log r-1+1/r) ≤ U
+  change L + 623574/2985125*M*(log r-1+1/r) + 267387/2985125*L*g ≤ U
   by_cases small : 2*L ≤ U
-  · linarith only [bound,small,nonneg,hu]
+  · linarith only [bound,small,nonneg,hu,mul_le_mul_of_nonneg_left hg hL.le]
   have slack : (M-A)*log r ≤ 2*L*(log M-log A) := by
     have k := log_le_sub_one_of_pos (div_pos hA hm)
     rw [log_div hA.ne' hm.ne'] at k
@@ -93,7 +95,7 @@ private lemma from_log {A L M : ℝ} (hM : 1 ≤ M) (hA : 0 < A) (ha : A ≤ M)
   rw [log_div hu.ne' hL.ne'] at dv
   have li := mul_le_mul_of_nonneg_right dv hL.le
   rw [sub_mul,sub_mul,div_mul_cancel₀ _ hL.ne'] at li
-  change 2985125*log L + 623574*(log r*(A/L)) ≤
+  change 2985125*log L + 267387*g + 623574*(log r*(A/L)) ≤
     2049390*log A + 3386192*log M + 623574*((r-1)/M) at h
   have adj : L*(log r*(A/L)) = log r*A := by field_simp
   have ff : L*((r-1)/M) ≤ M*(1-1/r) := by
@@ -101,6 +103,13 @@ private lemma from_log {A L M : ℝ} (hM : 1 ≤ M) (hA : 0 < A) (ha : A ≤ M)
     exact mul_le_mul_of_nonneg_right hU (div_nonneg (sub_nonneg.mpr hr) hm.le)
   have da := mul_nonneg hL.le (sub_nonneg.mpr (log_le_log hA ha))
   linarith only [mul_le_mul_of_nonneg_left h hL.le,adj,ff,slack,da,li,congrArg (L*·) lu]
+
+private lemma from_log {A L M : ℝ} (hM : 1 ≤ M) (hA : 0 < A) (ha : A ≤ M)
+    (hL : 0 < L) (hU : L ≤ M^exponent)
+    (h : 2985125*log L + 623574*(log (ratio M)*(A/L)) ≤
+      2049390*log A + 3386192*log M + 623574*((ratio M-1)/M)) :
+    L + saving M ≤ M^exponent := by
+  simpa using from_log_gain (g := 0) (by norm_num) hM hA ha hL hU (by simpa using h)
 
 variable {G : Type} [AddCommGroup G]
 

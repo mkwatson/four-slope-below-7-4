@@ -66,10 +66,11 @@ structure Q7 (P : FinProb Ω) (q : Ω → Point G) : Prop where
 
 abbrev Twice (Ω : Type u) := (Ω × Ω) × (Ω × Ω)
 
-lemma exists_Q7A (P : FinProb Ω) (X Y : Ω → G) (hi : DiffInj P X Y) :
+lemma exists_Q7ABC (P : FinProb Ω) (X Y : Ω → G) (hi : DiffInj P X Y) :
     ∃ (R : FinProb (Twice Ω × Twice Ω)) (q : Twice Ω × Twice Ω → Point G),
       Q7 R q ∧ SameLaw R (fun i => ((q i).a,(q i).b)) P (fun i => (X i,Y i)) ∧
-        ∃ T, Copy P X T ∧ SameLaw R (fun i => ((q i).b,(q i).c)) T (fun p => (Y p.1,Y p.2)) := by
+        ∃ T, Copy P X T ∧ SameLaw R (fun i => ((q i).a,(q i).b,(q i).c)) T
+          (fun p => (X p.1,Y p.1,Y p.2)) := by
   obtain ⟨P₁,h₁⟩ := exists_cond_copy P X
   let Z (i : Ω × Ω) := (Y i.1,Y i.2)
   obtain ⟨P₂,h₂⟩ := exists_cond_copy P₁ Z
@@ -188,8 +189,15 @@ lemma exists_Q7A (P : FinProb Ω) (X Y : Ω → G) (hi : DiffInj P X Y) :
     exact (h₃.left (fun i => t (X i.1.1,Y i.1.1))).trans
       ((h₂.left (fun i => t (X i.1,Y i.1))).trans (h₁.left (fun i => t (X i,Y i))))
   · intro t
-    exact (h₃.left (fun i => t (Y i.1.1,Y i.1.2))).trans
-      (h₂.left (fun i => t (Y i.1,Y i.2)))
+    exact (h₃.left (fun i => t (X i.1.1,Y i.1.1,Y i.1.2))).trans
+      (h₂.left (fun i => t (X i.1,Y i.1,Y i.2)))
+
+lemma exists_Q7A (P : FinProb Ω) (X Y : Ω → G) (hi : DiffInj P X Y) :
+    ∃ (R : FinProb (Twice Ω × Twice Ω)) (q : Twice Ω × Twice Ω → Point G),
+      Q7 R q ∧ SameLaw R (fun i => ((q i).a,(q i).b)) P (fun i => (X i,Y i)) ∧
+        ∃ T, Copy P X T ∧ SameLaw R (fun i => ((q i).b,(q i).c)) T (fun p => (Y p.1,Y p.2)) := by
+  obtain ⟨R,q,H,law,T,ht,abc⟩ := exists_Q7ABC P X Y hi
+  exact ⟨R,q,H,law,T,ht,abc.map Prod.snd⟩
 
 /-! A matrix row may use only integer coefficients: no saturation, including by 2. -/
 abbrev Form := ℤ × ℤ × ℤ × ℤ × ℤ

@@ -1514,6 +1514,80 @@ private lemma row56 (H : Q7 P q) :
   rw [n17 H, n15 H, n147 H, n148, n149 H, n150, n151, n101 H, n152, n57 H] at h
   exact h
 
+private theorem combine_join (h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h22 h25 h28 h29 h30 h31 h34 h35 h36 h37
+  h38 h39 h40 h41 h42 h44 h45 h46 h47 h49 h51 h54 h56 h58 h59 h64 h65 h66 h70 h76 h77 h78 h79 h81 h83 h87 h88 h89
+  h91 h94 h95 h97 h103 h112 h117 h127 h128 h132 h133 h134 h136 h141 : ℝ) (empty : h0 = 0)
+    (r0 : h4 + h4 - h1 - h6 = 0)
+    (r1 : h6 + h6 - h9 - h10 = 0)
+    (r2 : h10 + h10 - h13 - h14 = 0)
+    (r3 : 0 ≤ h1 + h2 - h0 - h16)
+    (r4 : 0 ≤ h1 + h3 - h0 - h18)
+    (r5 : 0 ≤ h1 + h3 - h0 - h20)
+    (r6 : 0 ≤ h21 + h1 - h0 - h22)
+    (r9 : 0 ≤ h2 + h3 - h0 - h28)
+    (r10 : 0 ≤ h29 + h2 - h0 - h30)
+    (r12 : 0 ≤ h3 + h3 - h0 - h34)
+    (r13 : 0 ≤ h35 + h3 - h0 - h36)
+    (r14 : 0 ≤ h37 + h38 - h0 - h39)
+    (r15 : 0 ≤ h40 + h37 - h0 - h41)
+    (r16 : 0 ≤ h42 + h4 - h1 - h44)
+    (r17 : 0 ≤ h45 + h46 - h1 - h47)
+    (r18 : 0 ≤ h18 + h18 - h35 - h49)
+    (r19 : 0 ≤ h18 + h18 - h35 - h51)
+    (r20 : 0 ≤ h16 + h16 - h37 - h39)
+    (r21 : 0 ≤ h54 + h20 - h21 - h56)
+    (r22 : 0 ≤ h22 + h39 - h58 - h59)
+    (r23 : 0 ≤ h49 + h22 - h4 - h47)
+    (r24 : 0 ≤ h51 + h22 - h58 - h64)
+    (r25 : 0 ≤ h65 + h22 - h66 - h64)
+    (r26 : 0 ≤ h36 + h25 - h31 - h13)
+    (r27 : 0 ≤ h70 + h28 - h29 - h30)
+    (r28 : 0 ≤ h6 + h30 - h4 - h76)
+    (r29 : 0 ≤ h77 + h30 - h42 - h78)
+    (r30 : 0 ≤ h65 + h30 - h79 - h78)
+    (r31 : 0 ≤ h6 + h81 - h9 - h83)
+    (r32 : 0 ≤ h79 + h66 - h38 - h65)
+    (r33 : 0 ≤ h34 + h34 - h40 - h65)
+    (r34 : 0 ≤ h87 + h42 - h1 - h88)
+    (r35 : 0 ≤ h42 + h89 - h70 - h44)
+    (r36 : 0 ≤ h91 + h44 - h89 - h14)
+    (r37 : 0 ≤ h94 + h44 - h95 - h14)
+    (r38 : 0 ≤ h41 + h97 - h87 - h83)
+    (r39 : 0 ≤ h49 + h49 - h46 - h10)
+    (r40 : 0 ≤ h103 + h56 - h54 - h59)
+    (r41 : 0 ≤ h83 + h59 - h81 - h14)
+    (r42 : 0 ≤ h76 + h59 - h112 - h14)
+    (r43 : 0 ≤ h83 + h88 - h97 - h14)
+    (r44 : 0 ≤ h95 + h117 - h45 - h47)
+    (r45 : 0 ≤ h78 + h47 - h77 - h14)
+    (r46 : 0 ≤ h10 + h64 - h13 - h14)
+    (r47 : 0 ≤ h127 + h112 - h103 - h128)
+    (r48 : 0 ≤ h10 + h78 - h13 - h14)
+    (r49 : 0 ≤ h14 - h91)
+    (r50 : 0 ≤ h14 - h132)
+    (r51 : 0 ≤ h14 - h133)
+    (r52 : 0 ≤ h134 + h128 - h127 - h136)
+    (r53 : 0 ≤ h136 - h134)
+    (r54 : 0 ≤ h133 + h132 - h94 - h14)
+    (r55 : 0 ≤ poly 3 h4 h46 h46 h49 h49 h141 h47 h44 h117 h47 h47)
+    (r56 : 0 ≤ poly 40 h1 h1 h21 h46 h45 h20 h117 h46 h58 h141 h22)
+    : 2985125 * h4 ≤ 2049390 * h1 + 267414 * h2 + 1069469 * h3 + 623574 * h9 +
+      267387 * (h25 + h6 - h31) := by
+  unfold poly at r55 r56
+  linear_combination
+    1468325 * r0 + 623655 * r1 + 269440 * r2 + 108 * r3 + 534774 * r4 +
+    133547 * r5 + 88879 * r6 + 133653 * r9 +
+    133653 * r10 + 54 * r12 + 267387 * r13 + 27 * r14 +
+    27 * r15 + 87308 * r16 + 42108 * r17 + 265388 * r18 + 1999 * r19 +
+    54 * r20 + 46291 * r21 + 81 * r22 + 88852 * r23 + 1999 * r24 +
+    27 * r25 + 267387 * r26 + 133653 * r27 + 46291 * r28 + 220988 * r29 +
+    27 * r30 + 81 * r31 + 27 * r32 + 27 * r33 + 27 * r34 +
+    133653 * r35 + 133653 * r36 + 86828 * r37 + 27 * r38 + 86828 * r39 +
+    46291 * r40 + 81 * r41 + 46291 * r42 + 27 * r43 + 86828 * r44 +
+    220988 * r45 + 2026 * r46 + 46291 * r47 + 27 * r48 + 133653 * r49 +
+    86828 * r50 + 86828 * r51 + 46291 * r52 + 46291 * r53 + 86828 * r54 +
+    160 * r55 + 52 * r56 - 1292109 * empty
+
 private theorem combine (h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h22 h25 h28 h29 h30 h31 h34 h35 h36 h37
   h38 h39 h40 h41 h42 h44 h45 h46 h47 h49 h51 h54 h56 h58 h59 h64 h65 h66 h70 h76 h77 h78 h79 h81 h83 h87 h88 h89
   h91 h94 h95 h97 h103 h112 h117 h127 h128 h132 h133 h134 h136 h141 : ℝ) (empty : h0 = 0)
@@ -1574,26 +1648,20 @@ private theorem combine (h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h22 h2
     (r55 : 0 ≤ poly 3 h4 h46 h46 h49 h49 h141 h47 h44 h117 h47 h47)
     (r56 : 0 ≤ poly 40 h1 h1 h21 h46 h45 h20 h117 h46 h58 h141 h22)
     : 2985125 * h4 ≤ 2049390 * h1 + 802188 * h2 + 1336856 * h3 + 623574 * h9 := by
-  unfold poly at r55 r56
-  linear_combination
-    1468325 * r0 + 623655 * r1 + 269440 * r2 + 108 * r3 + 534774 * r4 +
-    133547 * r5 + 88879 * r6 + 267387 * r8 + 133653 * r9 +
-    133653 * r10 + 267387 * r11 + 54 * r12 + 267387 * r13 + 27 * r14 +
-    27 * r15 + 87308 * r16 + 42108 * r17 + 265388 * r18 + 1999 * r19 +
-    54 * r20 + 46291 * r21 + 81 * r22 + 88852 * r23 + 1999 * r24 +
-    27 * r25 + 267387 * r26 + 133653 * r27 + 46291 * r28 + 220988 * r29 +
-    27 * r30 + 81 * r31 + 27 * r32 + 27 * r33 + 27 * r34 +
-    133653 * r35 + 133653 * r36 + 86828 * r37 + 27 * r38 + 86828 * r39 +
-    46291 * r40 + 81 * r41 + 46291 * r42 + 27 * r43 + 86828 * r44 +
-    220988 * r45 + 2026 * r46 + 46291 * r47 + 27 * r48 + 133653 * r49 +
-    86828 * r50 + 86828 * r51 + 46291 * r52 + 46291 * r53 + 86828 * r54 +
-    160 * r55 + 52 * r56 - 1826883 * empty
+  have joint := combine_join h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h22 h25 h28 h29 h30 h31 h34
+    h35 h36 h37 h38 h39 h40 h41 h42 h44 h45 h46 h47 h49 h51 h54 h56 h58 h59 h64 h65 h66 h70 h76 h77 h78 h79
+    h81 h83 h87 h88 h89 h91 h94 h95 h97 h103 h112 h117 h127 h128 h132 h133 h134 h136 h141 empty r0 r1 r2 r3
+    r4 r5 r6 r9 r10 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33
+    r34 r35 r36 r37 r38 r39 r40 r41 r42 r43 r44 r45 r46 r47 r48 r49 r50 r51 r52 r53 r54 r55 r56
+  linarith only [joint,r8,r11,empty]
 
-private theorem q7_bound (H : Q7 P q) :
+private theorem q7_join (H : Q7 P q) :
     2985125 * H_flat P q [(1,0,0,0,0),(0,1,0,0,0)] ≤
-    2049390 * H_flat P q [(1,0,0,0,0)] + 802188 * H_flat P q [(0,1,0,0,0)] +
-    1336856 * H_flat P q [(1,1,0,0,0)] + 623574 * H_flat P q [(0,1,0,0,0),(0,0,1,0,0)] := by
-  exact combine
+    2049390 * H_flat P q [(1,0,0,0,0)] + 267414 * H_flat P q [(0,1,0,0,0)] +
+    1069469 * H_flat P q [(1,1,0,0,0)] + 623574 * H_flat P q [(0,1,0,0,0),(0,0,1,0,0)] +
+    267387 * (H_flat P q [(0,0,1,0,0),(1,1,0,0,0)] +
+      H_flat P q [(1,0,0,0,0),(0,1,0,0,0),(1,0,0,0,0),(0,0,1,0,0)] - H_flat P q [(1,1,-1,0,0)]) := by
+  exact combine_join
     (H_flat P q [])
     (H_flat P q [(1,0,0,0,0)])
     (H_flat P q [(0,1,0,0,0)])
@@ -1663,8 +1731,8 @@ private theorem q7_bound (H : Q7 P q) :
     (H_flat P q [(0,0,0,1,0),(1,0,0,0,0),(1,0,0,0,1),(0,0,0,1,0)])
     (ent_const ([] : List G))
     (row0 H) (row1 H) (row2 H) (row3 H) (row4 H)
-    (row5 H) (row6 H) (row8 H) (row9 H)
-    (row10 H) (row11 H) (row12 H) (row13 H) (row14 H)
+    (row5 H) (row6 H) (row9 H)
+    (row10 H) (row12 H) (row13 H) (row14 H)
     (row15 H) (row16 H) (row17 H) (row18 H) (row19 H)
     (row20 H) (row21 H) (row22 H) (row23 H) (row24 H)
     (row25 H) (row26 H) (row27 H) (row28 H) (row29 H)
@@ -1674,6 +1742,15 @@ private theorem q7_bound (H : Q7 P q) :
     (row45 H) (row46 H) (row47 H) (row48 H) (row49 H)
     (row50 H) (row51 H) (row52 H) (row53 H) (row54 H)
     (row55 H) (row56 H)
+
+private theorem q7_bound (H : Q7 P q) :
+    2985125 * H_flat P q [(1,0,0,0,0),(0,1,0,0,0)] ≤
+    2049390 * H_flat P q [(1,0,0,0,0)] + 802188 * H_flat P q [(0,1,0,0,0)] +
+    1336856 * H_flat P q [(1,1,0,0,0)] + 623574 * H_flat P q [(0,1,0,0,0),(0,0,1,0,0)] := by
+  have a := row8 H
+  have b := row11 H
+  rw [show H_flat P q [] = 0 from ent_const ([] : List G)] at a b
+  linarith only [a,b,q7_join H]
 
 /-- Retain the joint entropy of the two ordinates instead of using row 7. -/
 theorem certificate_pair (P : FinProb Ω) (X Y : Ω → G) (h : DiffInj P X Y) :
@@ -1699,6 +1776,46 @@ theorem certificate_pair (P : FinProb Ω) (X Y : Ω → G) (h : DiffInj P X Y) :
   refine ⟨T,ht,?_⟩
   rw [← xy,← x,← y,← s,← yy]
   exact q7_bound H
+
+/-- Keep rows 7, 8 and 11 for a second conditional copy. -/
+theorem certificate_join (P : FinProb Ω) (X Y : Ω → G) (h : DiffInj P X Y) :
+    ∃ T, Copy P X T ∧
+    2985125 * ent P (fun i => (X i,Y i)) ≤ 2049390 * ent P X + 267414 * ent P Y +
+    1069469 * ent P (fun i => X i + Y i) + 623574 * ent T (fun i => (Y i.1,Y i.2)) +
+      267387 * (ent T (fun i => (Y i.2,X i.1 + Y i.1)) +
+        ent T (fun i => (X i.1 + Y i.1 - Y i.2,Y i.1)) -
+        ent T (fun i => X i.1 + Y i.1 - Y i.2)) := by
+  obtain ⟨R,q,H,law,T,ht,law'⟩ := exists_Q7ABC P X Y h
+  have xy : H_flat R q [(1,0,0,0,0),(0,1,0,0,0)] = ent P (fun i => (X i,Y i)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law law)
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have x : H_flat R q [(1,0,0,0,0)] = ent P X := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map Prod.fst))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have y : H_flat R q [(0,1,0,0,0)] = ent P Y := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map Prod.snd))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have s : H_flat R q [(1,1,0,0,0)] = ent P (fun i => X i + Y i) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map (fun p => p.1 + p.2)))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have yy : H_flat R q [(0,1,0,0,0),(0,0,1,0,0)] = ent T (fun i => (Y i.1,Y i.2)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map Prod.snd))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have cs : H_flat R q [(0,0,1,0,0),(1,1,0,0,0)] =
+      ent T (fun i => (Y i.2,X i.1 + Y i.1)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map (fun p => (p.2.2,p.1+p.2.1))))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have label : H_flat R q [(1,1,-1,0,0)] = ent T (fun i => X i.1 + Y i.1 - Y i.2) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map (fun p => p.1+p.2.1-p.2.2)))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval,sub_eq_add_neg]
+  have code : H_flat R q [(1,0,0,0,0),(0,1,0,0,0),(1,0,0,0,0),(0,0,1,0,0)] =
+      ent T (fun i => (X i.1 + Y i.1 - Y i.2,Y i.1)) := by
+    rw [← n32 H]
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map (fun p => (p.1+p.2.1-p.2.2,p.2.1))))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval,sub_eq_add_neg]
+  refine ⟨T,ht,?_⟩
+  rw [← xy,← x,← y,← s,← yy,← cs,← label,← code]
+  exact q7_join H
 
 theorem certificate (P : FinProb Ω) (X Y : Ω → G) (h : DiffInj P X Y) :
     2985125 * ent P (fun i => (X i,Y i)) ≤ 2049390 * ent P X + 2049336 * ent P Y +
