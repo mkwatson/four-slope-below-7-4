@@ -1,0 +1,77 @@
+version: "v0.4"
+project:
+  name: "The four-slope Katz–Tao exponent is at most 5152/2945"
+  description: >-
+    PROVED in Lean. For any finite set of real pairs, let D count the distinct
+    differences x-y. Let M be the largest number of distinct values of any of
+    x, y, x+y and x+2y. Then D^2945 ≤ M^5152, with multiplicative constant
+    one. This gives the upper bound 5152/2945 for C_3c, strictly below 7/4.
+  authors: ["Mark Watson"]
+  responsible_maintainers: ["Mark Watson"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [11B30]
+sources:
+  - title: "A triangle bound for the four-slope problem"
+    type: original-proof
+    relationship: other
+    id: "https://github.com/mkwatson/four-slope-below-7-4/blob/03bf0ba30149f7df71106b235cd922e95fca4b4e/PAPER2.md"
+    location: "Theorem 1, Sections 1 to 5"
+    note: "The result and this exposition were developed with the Lean proof in the same project. No priority claim."
+  - title: "Bounds on arithmetic projections, and applications to the Kakeya conjecture"
+    authors: ["Nets Hawk Katz", "Terence Tao"]
+    id: "https://doi.org/10.4310/MRL.1999.v6.n6.a3"
+    type: paper
+    relationship: background
+    note: "Source of the earlier four-projection estimate."
+  - title: "Optimization Problems, constant 3c"
+    id: "https://teorth.github.io/optimizationproblems/constants/3c.html"
+    relationship: background
+    note: "Definition of the four-slope exponent."
+  - title: "The Four-Slope Katz–Tao Sum–Difference Exponent: Finite-Support Non-Attainment, Combinatorial-Entropic Reductions, and Linear-Rank Obstructions"
+    authors: ["Justin Bronder"]
+    id: "https://github.com/Aargau/katz-tao-four-slope/blob/main/paper/katz_tao_four_slope.tex"
+    type: paper
+    location: "Section 4"
+    relationship: background
+    note: "The first label for a pair of equal sums occurs here."
+related_formalizations:
+  - id: "https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125/tree/f1fde600a40895638dd1fa5d4051adcf8f8f33b1"
+    relationship: adapts
+    note: "KatzTao/Record adapts the MIT-licensed C3bRecord entropy library and certificate. The exponent here concerns four projections."
+  - id: "https://github.com/mkwatson/four-slope-below-7-4/blob/8f5f717514156be0583adcbc119414b35ae99f54/KatzTao/Ordered.lean"
+    relationship: builds-on
+    note: "The same project's earlier crossing argument gives 5250/3001. The triangle inequality here uses submodularity to pay for a displacement."
+status:
+  scope: >-
+    The selected theorem covers all finite subsets of the real plane, including
+    the empty set. For M > 1 the exponent bound follows by taking the 2945st
+    root. The exact optimum, other slope sets, the weighted theorem and the
+    finite correction are outside this comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: ["gpt-6.3-astra"]
+      framework: OpenAI Codex
+      tool_setup: "Developed the argument, wrote and checked Lean proofs, and prepared the exposition and comparison files."
+  notes: "Mark Watson directed the work. Anthropic Claude coordinated the agents and reviewed results. Automated checks used Lean and Mathlib."
+fidelity:
+  divergences: >-
+    The theorem uses natural powers of image cardinalities. It proves the
+    uniform bound directly, without introducing an infimum or rounding the
+    exponent. There is no nonemptiness or injectivity hypothesis on the set.
+review:
+  status: self-assessed
+  notes: "Lean build and axiom checks, plus an independent agent rebuild with the Nanoda kernel checker and 107,776 exact integer tests. No independent human review is claimed."
+alignment:
+  namespace: KatzTao
+  statements:
+    - source: "PAPER2.md, Theorem 1, maximum form"
+      lean: KatzTao.four_slope_bound
+      module: Solution
+      status: proved
+      note: "Direct application of KatzTao.Triangle.four_slope in KatzTao/Triangle.lean."

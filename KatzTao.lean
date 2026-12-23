@@ -1,17 +1,19 @@
-import KatzTao.Power
-import KatzTao.Short
-import KatzTao.Slopes
-import KatzTao.Exponents
-import KatzTao.Closure
-import KatzTao.Range
-import KatzTao.Strict
-import KatzTao.TripleBound
-import KatzTao.Integer
-import KatzTao.Triangle
-import KatzTao.Model
-import KatzTao.ThreeImproved
-import KatzTao.Six
-import KatzTao.Window
+module
+
+public import KatzTao.Power
+public import KatzTao.Short
+public import KatzTao.Slopes
+public import KatzTao.Exponents
+public import KatzTao.Closure
+public import KatzTao.Range
+public import KatzTao.Strict
+public import KatzTao.TripleBound
+public import KatzTao.Integer
+public import KatzTao.Triangle
+public import KatzTao.Model
+public import KatzTao.ThreeImproved
+public import KatzTao.Six
+public import KatzTao.Window
 
 #check KatzTao.Triangle.four_slope
 #check KatzTao.Triangle.weighted_four
