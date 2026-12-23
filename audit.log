@@ -1,4 +1,84 @@
 EXIT=0
+KatzTao.Triangle.four_slope (E : Finset (ℝ × ℝ)) :
+  (Finset.image (fun p => p.1 - p.2) E).card ^ 2945 ≤
+    max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)
+        (max (Finset.image (fun p => p.1 + p.2) E).card (Finset.image (fun p => p.1 + 2 * p.2) E).card) ^
+      5152
+KatzTao.Triangle.weighted_four (E : Finset (ℝ × ℝ)) :
+  (Finset.image (fun p => p.1 - p.2) E).card ^ 2945 ≤
+    (Finset.image Prod.fst E).card ^ 1494 * (Finset.image Prod.snd E).card ^ 1451 *
+        (Finset.image (fun p => p.1 + p.2) E).card ^ 1467 *
+      (Finset.image (fun p => p.1 + 2 * p.2) E).card ^ 740
+KatzTao.Triangle.strict_four {E : KatzTao.Mid.Plane} (hn : Finset.Nonempty E) (hm : 1 < KatzTao.Mid.scale E) :
+  2945 * Real.log ↑(KatzTao.Mid.diffs E).card + 4 / ↑(KatzTao.Mid.scale E) ^ 3 ≤ 5152 * Real.log ↑(KatzTao.Mid.scale E)
+KatzTao.Barrier.Triangle.optimal (r ε : ℝ) (h0 : 0 ≤ ε) (he : ε ≤ 1) :
+  (∃ K, ∀ (m l n q : ℝ) (R : ℝ → ℝ → Prop) (z : ℝ → ℝ), KatzTao.Barrier.Triangle.System m l n q ε R z → l ≤ r * m + K) ↔
+    5152 / 2945 ≤ r
+'KatzTao.Flow.triangleFork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Flow.triangleTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.with_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.weighted_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.weighted_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.four_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.strict_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.strict_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.gain' does not depend on any axioms
+'KatzTao.Flow.Cut.loss_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Triangle.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Triangle.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Triangle.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Triangle.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+C3b.Tilt.weighted_entropy_inequality.{u} {Ω G : Type u} [AddCommGroup G] (P : C3b.FinProb Ω) (X Y : Ω → G) :
+  (283559003 * C3b.ent P fun i => X i - Y i) ≤
+    194670349 * C3b.ent P X + 194670349 * C3b.ent P Y + 126988840 * C3b.ent P fun i => X i + Y i
+C3b.Tilt.c3b_real_upper_bound (A B : Finset ℝ) (G : Finset (ℝ × ℝ)) (h : G ⊆ A ×ˢ B) :
+  ↑(Finset.image (fun p => p.1 - p.2) G).card ≤
+    ↑(max (max A.card B.card) (Finset.image (fun p => p.1 + p.2) G).card) ^ (516329538 / 283559003)
+KatzTao.Ordered.tilted_power (E : KatzTao.Mid.Plane) :
+  (Finset.image KatzTao.Mid.delta E).card ^ 283559003 ≤
+    (Finset.image Prod.fst E).card ^ 194672914 * (Finset.image Prod.snd E).card ^ 143869246 *
+        (Finset.image KatzTao.Mid.sumOf E).card ^ 101589571 *
+      (KatzTao.Ordered.triples E).card ^ 25399269
+'KatzTao.Triangle.three_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Triangle.comparison' does not depend on any axioms
+'C3b.Tilt.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Tilt.certificate_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Tilt.certificate_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Tilt.weighted_entropy_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Tilt.c_all_abelian_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Tilt.c3b_real_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Tilt.gain' does not depend on any axioms
+'KatzTao.Ordered.tilted_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Ordered.strict_tilted' depends on axioms: [propext, Classical.choice, Quot.sound]
+KatzTao.Six.six_slope (E : Finset (ℝ × ℝ)) (b s : ℝ) (hb : b ≠ 0) (hs : s ≠ 0) (M : ℕ)
+  (hx : (Finset.image Prod.fst E).card ≤ M) (hy : (Finset.image Prod.snd E).card ≤ M)
+  (h₁ : (Finset.image (fun p => (1 - b) * p.1 - p.2) E).card ≤ M)
+  (h₂ : (Finset.image (fun p => (1 + b) * p.1 - p.2) E).card ≤ M)
+  (h₃ : (Finset.image (fun p => b * p.1 + s * p.2) E).card ≤ M)
+  (h₄ : (Finset.image (fun p => b * p.1 - s * p.2) E).card ≤ M) :
+  (Finset.image (fun p => p.1 - p.2) E).card ^ 44013 ≤ M ^ 77018
+'KatzTao.Six.entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Six.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Six.six_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Six.six_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Six.five_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Six.six_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Six.gain' does not depend on any axioms
+KatzTao.Integer.normalized {A : Finset ℤ} (ha : A.Nonempty) : A.card * ((A + A).card + A.card - 1) ≤ (A - A).card ^ 2
+KatzTao.Integer.unnormalized {A : Finset ℤ} (h : 1 < A.card) :
+  (A - A).card ^ 2 * ((A - A).card + 3 * A.card) ≤ (A + A).card ^ 4
+KatzTao.Integer.fivefold_ordered {A B : Finset ℤ} (ha : A.Nonempty) (hb : B.Nonempty) :
+  A.card ^ 4 * ((A - B).card ^ 10 + (A + B).card ^ 10 * B.card ^ 5 * (A.card - 1)) ≤ (A + B).card ^ 15 * B.card ^ 5
+KatzTao.Integer.refined_window {A B : Finset ℤ} (ha : A.Nonempty) (hb : B.Nonempty) {K : ℕ}
+  (small : (A + B).card ≤ K * A.card) (large : K ^ 125 * (A + B).card ^ 162 < (A - B).card ^ 125) :
+  (A + B).card ^ 49 < B.card ^ 125 ∧ B.card ^ 125 < (A + B).card ^ 88
+'KatzTao.Integer.ordered_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Integer.fivefold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Integer.fivefold_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Integer.fivefold_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Integer.refined_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Integer.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Integer.unnormalized' depends on axioms: [propext, Classical.choice, Quot.sound]
 KatzTao.Ordered.four_slope (E : Finset (ℝ × ℝ)) :
   (Finset.image (fun p => p.1 - p.2) E).card ^ 3001 ≤
     max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)

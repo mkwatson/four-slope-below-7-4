@@ -21,14 +21,15 @@ def Marked.emptyCut (F : Marked A B l m n q w) : Cut F.F.D.P F.x F.y where
   lower := fun _ hi => Finset.min'_le _ _ (Finset.mem_image_of_mem _ hi)
   delete := fun _ _ e => e.elim
 
-/-- Charge the same triple through either of its two shared endpoints.
-The path through the old endpoint is cheaper than the crossed edge. -/
-theorem fork (F : Marked A B l m n q w) (D : Edge A Z) (hz : Z.H ≤ n)
+/-- The displacements along the two short sides determine the third. -/
+theorem triangleFork (F : Marked A B l m n q w) (D : Edge A Z) (hz : Z.H ≤ n)
     (cut : Cut F.F.D.P F.x F.y) :
     ∃ (I : Edge B Z) (G : Edge A B),
       I.cost n ≤ D.cost n + q ∧ G.cost n ≤ 2*D.cost n + 2*q ∧
       I.deficit n + G.deficit n + cut.loss ≤ D.deficit n + (n-2*l+w) + 2*q + G.cost n ∧
-      2*G.deficit n + cut.loss ≤ D.deficit n + (n-2*l+w) + 2*q + G.cost n := by
+      2*G.deficit n + cut.loss ≤ D.deficit n + (n-2*l+w) + 2*q + G.cost n ∧
+      I.deficit n + G.deficit n + cut.loss ≤
+        D.deficit n + (n-2*l+w) + 2*q + D.cost n + I.cost n := by
   let L := F.F.D
   obtain ⟨P,h⟩ := glue (same D.fst L.fst)
   let a (p : D.Ω × L.Ω) := D.a p.1
@@ -197,8 +198,36 @@ theorem fork (F : Marked A B l m n q w) (D : Edge A Z) (hz : Z.H ≤ n)
       exact decode i hi j hj (Prod.ext d₁.1 (Prod.ext d₁.2 (Prod.mk.inj d).2))
     have pay : ent R key ≤ ent R C + ent R J := sub R _ _
     linarith only [ent_le_of_factor read,pay,loss,miss]
-  refine ⟨I,G,?_,?_,?_,?_⟩ <;> simp only [Edge.cost, Edge.deficit] <;>
-    linarith only [low,cond,eqT,ke,code,costC,shortC,costJ,costS,path,F.F.left,hz,F.mass]
+  let d := fun i : (D.Ω × L.Ω) × (D.Ω × L.Ω) => u i.2
+  let v' := fun i : (D.Ω × L.Ω) × (D.Ω × L.Ω) => e i.1 - c i.1
+  have triangle : ent R C + G.S ≤ G.J + (D.S + I.S) := by
+    have hu : ent R d = D.S := (r.entR u).trans (h.entL (fun i => D.a i - D.b i))
+    have he : ent R v' = I.S := r.entL (fun i => e i - c i)
+    rw [← hu,← he]
+    refine le_trans ?_ (add_le_add le_rfl (sub R d v'))
+    apply shiftBound b z C (d ⋈ₑ v')
+    · intro i hi j hj w
+      have ic := (Prod.mk.inj (r.mem i hi).2.2).1
+      have jc := (Prod.mk.inj (r.mem j hj).2.2).1
+      simp only [pair,d,u,v',Prod.mk.injEq] at w
+      unfold b z
+      linarith only [ic,jc,w.1,w.2]
+    · intro i _ j _ w
+      simp only [C,U,pair,b,z,d,u,Prod.mk.injEq] at w ⊢
+      exact ⟨⟨w.1.1,by linarith only [w.1.1,w.2.1]⟩,w.1⟩
+  refine ⟨I,G,?_,?_,?_,?_,?_⟩ <;> simp only [Edge.cost, Edge.deficit] <;>
+    linarith only [low,cond,eqT,ke,code,costC,shortC,costJ,costS,triangle,path,F.F.left,hz,F.mass]
+
+/-- Charge the same triple through either of its two shared endpoints.
+The path through the old endpoint is cheaper than the crossed edge. -/
+theorem fork (F : Marked A B l m n q w) (D : Edge A Z) (hz : Z.H ≤ n)
+    (cut : Cut F.F.D.P F.x F.y) :
+    ∃ (I : Edge B Z) (G : Edge A B),
+      I.cost n ≤ D.cost n + q ∧ G.cost n ≤ 2*D.cost n + 2*q ∧
+      I.deficit n + G.deficit n + cut.loss ≤ D.deficit n + (n-2*l+w) + 2*q + G.cost n ∧
+      2*G.deficit n + cut.loss ≤ D.deficit n + (n-2*l+w) + 2*q + G.cost n := by
+  obtain ⟨I,G,i,g,s,t,_⟩ := triangleFork F D hz cut
+  exact ⟨I,G,i,g,s,t⟩
 
 /-- Both outputs have the same distribution. The decoder knows the start
 of the first one, but pays for the full displacement of the other. -/

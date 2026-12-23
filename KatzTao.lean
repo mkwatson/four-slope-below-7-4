@@ -7,7 +7,68 @@ import KatzTao.Range
 import KatzTao.Strict
 import KatzTao.TripleBound
 import KatzTao.Integer
+import KatzTao.Triangle
+import KatzTao.Model
+import KatzTao.ThreeImproved
+import KatzTao.Six
+import KatzTao.Window
 
+#check KatzTao.Triangle.four_slope
+#check KatzTao.Triangle.weighted_four
+#check KatzTao.Triangle.strict_four
+#check KatzTao.Barrier.Triangle.optimal
+#print axioms KatzTao.Flow.triangleFork
+#print axioms KatzTao.Flow.triangleTree
+#print axioms KatzTao.Triangle.with_deletion
+#print axioms KatzTao.Triangle.weighted_entropy
+#print axioms KatzTao.Triangle.weighted_four
+#print axioms KatzTao.Triangle.four_slope
+#print axioms KatzTao.Triangle.strict_entropy
+#print axioms KatzTao.Triangle.strict_four
+#print axioms KatzTao.Triangle.gain
+#print axioms KatzTao.Flow.Cut.loss_le_one
+#print axioms KatzTao.Barrier.Triangle.bound
+#print axioms KatzTao.Barrier.Triangle.model
+#print axioms KatzTao.Barrier.Triangle.optimal
+#print axioms KatzTao.Barrier.Triangle.simultaneous
+
+#check C3b.Tilt.weighted_entropy_inequality
+#check C3b.Tilt.c3b_real_upper_bound
+#check KatzTao.Ordered.tilted_power
+#print axioms KatzTao.Triangle.three_conditional
+#print axioms KatzTao.Triangle.comparison
+#print axioms C3b.Tilt.valid
+#print axioms C3b.Tilt.certificate_pair
+#print axioms C3b.Tilt.certificate_join
+#print axioms C3b.Tilt.weighted_entropy_inequality
+#print axioms C3b.Tilt.c_all_abelian_upper_bound
+#print axioms C3b.Tilt.c3b_real_upper_bound
+#print axioms C3b.Tilt.gain
+#print axioms KatzTao.Ordered.tilted_power
+#print axioms KatzTao.Ordered.strict_tilted
+
+#check KatzTao.Six.six_slope
+#print axioms KatzTao.Six.entropy
+#print axioms KatzTao.Six.bridge
+#print axioms KatzTao.Six.six_slope
+#print axioms KatzTao.Six.six_vector
+#print axioms KatzTao.Six.five_slope
+#print axioms KatzTao.Six.six_example
+#print axioms KatzTao.Six.gain
+
+#check KatzTao.Integer.normalized
+#check KatzTao.Integer.unnormalized
+#check KatzTao.Integer.fivefold_ordered
+#check KatzTao.Integer.refined_window
+#print axioms KatzTao.Integer.ordered_growth
+#print axioms KatzTao.Integer.fivefold
+#print axioms KatzTao.Integer.fivefold_ordered
+#print axioms KatzTao.Integer.fivefold_small
+#print axioms KatzTao.Integer.refined_window
+#print axioms KatzTao.Integer.normalized
+#print axioms KatzTao.Integer.unnormalized
+
+-- Earlier bounds and certificates
 #check KatzTao.Ordered.four_slope
 #check KatzTao.Ordered.weighted_four
 #check KatzTao.Ordered.weighted_entropy

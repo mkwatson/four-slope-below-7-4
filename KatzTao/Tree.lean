@@ -123,6 +123,45 @@ theorem tree {x y s t : ℝ} (F : Marked A B l y n q (x+s))
       a₂,b₄,a₃,b₆,a₄,b₈,a₅,b₁₀,a₅',b₁₀',a₆,b₁₂,a₆',b₁₂']
   linarith only [hn,hq,leaves,tail]
 
+/-- Subscripts in the proof give cost bounds in units of q. Both orders
+of the original graph can supply a deletion at every use of their marks. -/
+theorem triangleTree {x y s t : ℝ} (F : Marked A B l y n q (x+s))
+    (hn : n = 2*x+y+s+t-2*l) (hq : q = n+y+s-2*l)
+    (K : Cut F.F.D.P F.x F.y)
+    (L : Cut F.reverse.F.D.P F.reverse.x F.reverse.y) :
+    2945*l + 8*K.loss + 6*L.loss ≤ 1494*x + 1451*y + 1467*s + 740*t := by
+  have ha := F.F.left
+  have hb := F.F.right
+  have start : F.F.D.cost n ≤ q ∧ F.F.D.deficit n ≤ n-y+q := by
+    simp only [Edge.cost,Edge.deficit]
+    constructor <;> linarith only [F.F.seed,F.F.short]
+  obtain ⟨i₂,g₄,a₂,b₄,_,_,h₁⟩ := triangleFork F F.F.D hb K
+  obtain ⟨i₃,g₆,a₃,b₆,_,_,h₂⟩ := triangleFork F.reverse i₂ hb L
+  obtain ⟨i₄,g₈,a₄,b₈,_,_,h₃⟩ := triangleFork F i₃ hb K
+  obtain ⟨i₅,g₁₀,a₅,b₁₀,_,_,h₄⟩ := triangleFork F g₄ hb K
+  obtain ⟨i₅',g₁₀',a₅',b₁₀',_,_,h₄'⟩ := triangleFork F.reverse i₄ hb L
+  obtain ⟨i₆,g₁₂,a₆,b₁₂,_,_,h₅⟩ := triangleFork F.reverse i₅ hb L
+  obtain ⟨i₆',g₁₂',a₆',b₁₂',_,_,h₅'⟩ := triangleFork F i₅' hb K
+  have leaves : g₆.deficit n + g₈.deficit n + g₁₀.deficit n + g₁₀'.deficit n +
+      i₆.deficit n + i₆'.deficit n + g₁₂.deficit n + g₁₂'.deficit n +
+      4*K.loss + 3*L.loss ≤ n-y+77*q+7*(x-y) := by
+    linarith only [hq,start.1,start.2,a₂,b₄,h₁,a₃,b₆,h₂,a₄,b₈,h₃,a₅,b₁₀,h₄,
+      a₅',b₁₀',h₄',a₆,h₅,a₆',h₅']
+  obtain ⟨u,cu,du⟩ := first F.F.flip g₆ g₆ ha ha
+  obtain ⟨v,cv,dv⟩ := first F.F.flip g₈.reverse g₈.reverse ha ha
+  obtain ⟨z,cz,dz⟩ := first F.F i₆ g₁₀ hb hb
+  obtain ⟨r,cr,dr⟩ := first F.F.flip i₆' g₁₀' hb ha
+  have one := finish F.F u v ha ha
+  have two := finish F.F.flip g₁₂ z ha hb
+  have three := finish F.F.flip g₁₂'.reverse r ha ha
+  have tail : 11*(l-n) ≤ 2*(g₆.deficit n + g₈.deficit n + g₁₀.deficit n +
+      g₁₀'.deficit n + i₆.deficit n + i₆'.deficit n + g₁₂.deficit n +
+      g₁₂'.deficit n) + 573*q := by
+    linarith only [one,two,three,du,dv,dz,dr,cu,cv,cz,cr,(g₈.reversed n).1,
+      (g₈.reversed n).2,(g₁₂'.reversed n).1,(g₁₂'.reversed n).2,start.1,
+      a₂,b₄,a₃,b₆,a₄,b₈,a₅,b₁₀,a₅',b₁₀',a₆,b₁₂,a₆',b₁₂']
+  linarith only [hn,hq,leaves,tail]
+
 end KatzTao.Flow
 
 namespace KatzTao.Barrier

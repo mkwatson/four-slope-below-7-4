@@ -1,4 +1,4 @@
-# Ordered deletion in the four-slope sum–difference problem
+# A triangle bound for the four-slope problem
 
 ## 1. The problem
 
@@ -10,25 +10,27 @@ respectively. Put $M_4=\max(X,Y,S,T)$. The constant $C_{3c}$ is the infimum of t
 
 **Theorem 1 (3c, PROVED).** For every finite $E\subseteq\mathbb R^2$,
 $$
-D^{3001}\le X^{1522}Y^{1479}S^{1495}T^{754}\le M_4^{5250}.
+D^{2945}\le X^{1494}Y^{1451}S^{1467}T^{740}\le M_4^{5152}.
 $$
 In particular,
 $$
-C_{3c}\le\frac{5250}{3001}=\frac74-\frac7{12004}<\frac{1489}{851}.
+C_{3c}\le\frac{5152}{2945}=\frac74-\frac7{11780}<\frac{5250}{3001}.
 $$
-For $M_4>1$ we have $3001\log D+4/M_4^3\le5250\log M_4$. For every finitely supported joint law of real variables $x,y$ we have
+When $M_4>1$ we also have $2945\log D+4/M_4^3\le5152\log M_4$. For every finitely supported joint law of real variables $x,y$,
 $$
-3001H(x-y)\le1522H(x)+1479H(y)+1495H(x+y)+754H(x+2y).
+2945H(x-y)\le1494H(x)+1451H(y)+1467H(x+y)+740H(x+2y).
 \tag{1}
 $$
 
-The main Lean theorem is [`KatzTao.Ordered.four_slope`](KatzTao/Ordered.lean). The same file contains `weighted_four`, `gain` and `weighted_entropy`. The finite correction is [`Ordered.strict_four`](KatzTao/Strict.lean). We omit the prefix `KatzTao.` below. Names beginning with `C3b.` belong to the [entropy library](KatzTao/Record).
+The main Lean theorem is [`KatzTao.Triangle.four_slope`](KatzTao/Triangle.lean). The same file contains `weighted_four`, `gain` and `weighted_entropy`. The finite correction is [`Triangle.strict_four`](KatzTao/Strict.lean). We omit the prefix `KatzTao.` below. Names beginning with `C3b.` belong to the [entropy library](KatzTao/Record).
 
 The exponent $7/4$ is due to [Katz and Tao](https://doi.org/10.4310/MRL.1999.v6.n6.a3). As in the [earlier counting argument](PROOF.md), select one point per difference and pair points of equal sum. Each pair gives two labels with midpoint equal to the first difference. We study couplings of their marginal laws.
 
-The decisive choice occurs when the decoder has read two labels $b,c$ and needs a third, $e$. Bounding its cost by $H(e\mid b)$ gives the earlier exponent $1489/851$. The bound $H(e\mid c)$ introduces a second edge whose displacement is cheaper to specify. The resulting estimate controls the sum of two deficits, which lets us use both edges again. This already gives (1). For the strict bound we also use the order of the ordinates to exclude some combinations of the decoder's observations.
+The crossing in Section 3 produces a triangle with vertices $b,c,e$. To recover the sampled points we need the triple and one more displacement with the law of $b-e$. The two displacements $b-c,e-c$ already determine $b-e$. Submodularity lets us deduct exactly its entropy from the cost of the triple. This saves the same amount at each of seven crossings. The order on the real line supplies the additional finite correction.
 
-Section 6 identifies the precise sense in which the new inequality escapes the earlier rules. Sections 7–9 treat three projections and integer sumsets. The gains there are finite or subject to additional hypotheses. Neither argument lowers the unconditional exponent for 3a or 3b.
+**PROVED.** Section 6 shows that $5152/2945$ is the least exponent obtainable from the specified ordered crossing rules, even up to a constant factor. Whether a smaller exponent holds for sets remains open here. Sections 7 and 8 give an unconditional improvement for three projections. Section 9 treats integer sumsets and Section 10 treats six projections in real vector spaces.
+
+**NUMERICAL.** The new four-slope exponent is about $1.749405772496$. The gain for three projections over the provisional fraction is much smaller, about $6.17\times10^{-10}$.
 
 ### Entropy conventions
 
@@ -81,7 +83,7 @@ t=n+S_P-J_P=n-H(a\mid a-c),\qquad h=2n-J_P.
 $$
 Since $H(a\mid a-c)\le H(a)$ by (2), both are nonnegative and $S_P=n+t-h$. By (3) the initial edge has $t\le q$ and $h\le n-\beta+q$. Reversing it preserves (3). See [`Flow.Edge.free` and `Flow.Bridge.flip`](KatzTao/Channel.lean).
 
-## 3. Two edges from one crossing
+## 3. Three sides of a crossing
 
 Let $A,B$ denote the marginal laws of the initial edge in that order. For any edge $G$, write $t_G,h_G$ for its state. If $G$ and some data $K$ together recover a record $W$, and $K$ alone determines the displacement of $G$, then (2) gives
 $$
@@ -100,11 +102,12 @@ on the support. Put $\eta=\Pr(y\le r)^2\Pr(x+y\in\mathcal B)$. We may always tak
 $$
 \begin{aligned}
 t_G&\le2t_P+2q, & 2h_G+\eta&\le R_P,\\
-t_I&\le t_P+q, & h_I+h_G+\eta&\le R_P.
+t_I&\le t_P+q, & h_I+h_G+\eta&\le R_P,\\
+&& h_I+h_G+\eta&\le R_P-t_G+t_P+t_I.
 \end{aligned}
 \tag{5}
 $$
-The first line with $C=B$ and $\eta=0$ is the earlier [`Flow.cross`](KatzTao/Cross.lean). The two lines together are [`Flow.fork`](KatzTao/Cross.lean).
+The first line with $C=B$ and $\eta=0$ is the earlier [`Flow.cross`](KatzTao/Cross.lean). The first two lines give [`Flow.fork`](KatzTao/Cross.lean). The full statement is [`Flow.triangleFork`](KatzTao/Cross.lean). If $t_P\le kq$, the second line allows a charge of $(2k+2)q$ for $t_G$. In the last line $t_P+t_I$ costs at most $(2k+1)q$.
 
 *Proof.* Join $P$ to the attachment of Lemma 1 over $a$. Copy $V=(a,c,u,v)$ over $(c,u)$, writing $(b,c,u,w)$ for the copy. Let $W$ consist of both quadruples. Write $L=H(a)$, $R=H(c)$ and $U=H(u)$. Then
 $$
@@ -149,7 +152,11 @@ H(b,c,e)&\le J_P+H(e\mid b)=J_P+J_G-L,\\
 H(b,c,e)&\le J_P+H(e\mid c)=J_P+J_I-R.
 \end{aligned}
 $$
-The remaining displacement $a-f$ costs at most $S_G$ in either case. Thus the second reading retains $I$ while still using $G$. No comparison between the two conditional entropies is required.
+The remaining displacement $a-f$ costs at most $S_G$ in either case. Thus the second reading retains $I$ while still using $G$. The third reading uses all three edges. Since $(b-c,e-c)$ and $(b,e)$ both determine $b-e$ and together recover $(b,c,e)$, (2) gives
+$$
+\boxed{H(b,c,e)+S_G\le S_P+S_I+J_G.}
+$$
+Here $H(b-c)=S_P$ because $(b,c)$ has the input law. The term $S_G$ on the left pays for $a-f$, by exchangeability. Hence $H(K)\le S_P+S_I+J_G$.
 
 ### Deleting a rectangle
 
@@ -171,7 +178,13 @@ Combining with (6) cancels $R$. Substituting $J_I=2n-h_I$ and $S_G=n+t_G-h_G$ yi
 $$
 h_I+h_G+\eta\le h_P+n-2\ell+2q+U+\sigma+t_G+2(L-n).
 $$
-Use $U\le\alpha$, $L\le n$ and $n-2\ell+\sigma=q-\beta$. The first reading replaces $h_I$ by $h_G$ and $2(L-n)$ by $L+R-2n$, giving the other line of (5).
+Use $U\le\alpha$, $L\le n$ and $n-2\ell+\sigma=q-\beta$. The first reading replaces $h_I$ by $h_G$ and $2(L-n)$ by $L+R-2n$, giving the first line of (5).
+
+For the third reading insert $H(W)+\eta\le S_P+S_I+J_G+\sigma$ into (6). Substituting $S_P=n+t_P-h_P$, $S_I=n+t_I-h_I$ and $J_G=2n-h_G$ gives
+$$
+h_I+h_G+\eta\le h_P+3q+U-\beta+t_P+t_I+2(L-n)+(R-n).
+$$
+This proves the last line of (5). In particular we have used the displacement of the input edge without introducing a third output.
 
 Returning to the notation $(a,b)$ of Lemma 1, we can start at $B$ by reversing the initial edge and attaching $(-u,-v)$. The relation $a=b-2(-v)$ holds for the reversed pair of Lemma 1, and the attachment entropy is unchanged since either endpoint and $v$ determine the other. Write $\eta'$ for the loss from a cut on $(-x,-y)$. See [`Flow.Marked.reverse`](KatzTao/Tree.lean).
 
@@ -227,7 +240,7 @@ as required. In particular, no bound on either output deficit separately was nee
 
 ### Seven crossings
 
-Write $P_k$ to indicate that $t_P\le kq$. A subscript need not be sharp. In particular the initial edge $F$ may be written $F_1$, and $q\ge0$. The two children in (5) have subscripts $k+1$ and $2k+2$. Apply both cost estimates and the joint deficit estimate in (5) seven times. A pair of letters records the starting and ending laws. A prime distinguishes two edges with the same subscript.
+Write $P_k$ to indicate that $t_P\le kq$. A subscript need not be sharp. In particular the initial edge $F$ may be written $F_1$, and $q\ge0$. The two children in (5) have subscripts $k+1$ and $2k+2$. Apply both cost estimates and the last line of (5) seven times. A pair of letters records the starting and ending laws. A prime distinguishes two edges with the same subscript.
 $$
 \begin{array}{c|c|cc}
 \text{input}&\text{loss}& I & G\\ \hline
@@ -242,10 +255,10 @@ I'_5      &\eta  & I'_6:BB & G'_{12}:AB
 $$
 Let $L$ be the sum of the deficits of the eight unused outputs. Each internal deficit cancels once. From $h_F\le n-\beta+q$ we obtain
 $$
-L+4\eta+3\eta'\le n-\beta+84q+7(\alpha-\beta).
+L+4\eta+3\eta'\le n-\beta+77q+7(\alpha-\beta).
 \tag{9}
 $$
-Here $84=1+7\cdot3+(4+6+8+10+10+12+12)$, where the parenthesis comes from the seven bounds for $t_G$.
+In units of $q$ the seven bounds for $t_P+t_I$ are $3,5,7,9,9,11,11$. Thus the coefficient is $1+7\cdot3+55=77$. Using $t_G$ throughout would give $84$.
 
 ### Pairing the leaves
 
@@ -270,12 +283,17 @@ Indeed $U,V$ both have marginals $AA$, while $Z,R$ have marginals $BB,BA$ respec
 $$
 11(\ell-n)\le2L+573q.
 $$
-Combining with (9) gives $11\ell+8\eta+6\eta'\le13n+741q+14\alpha-16\beta$. Substitution of $n,q$ proves
+Combining with (9) gives $11\ell+8\eta+6\eta'\le13n+727q+14\alpha-16\beta$. Substitution of $n,q$ proves
 $$
-3001\ell+8\eta+6\eta'\le1522\alpha+1479\beta+1495\sigma+754\tau.
+2945\ell+8\eta+6\eta'\le1494\alpha+1451\beta+1467\sigma+740\tau.
 \tag{10}
 $$
-See [`Flow.tree`](KatzTao/Tree.lean) and [`Ordered.with_deletion`](KatzTao/Ordered.lean).
+See [`Flow.triangleTree`](KatzTao/Tree.lean) and [`Triangle.with_deletion`](KatzTao/Triangle.lean).
+
+For comparison, using the second line of (5) gives $741q$ in place of $727q$ before substitution. This recovers [`Flow.tree`](KatzTao/Tree.lean) and the preceding [`Ordered.four_slope`](KatzTao/Ordered.lean) via
+$$
+3001\ell+8\eta+6\eta'\le1522\alpha+1479\beta+1495\sigma+754\tau.
+$$
 
 ### Removing the support hypothesis
 
@@ -285,7 +303,7 @@ $$
 $$
 Move the entire mass of the fibre to this point. The difference law is preserved and the mean of this expression can only decrease. Gibbs' inequality bounds each new marginal entropy by the new mean of $-\log p_f$ evaluated at that form. Thus (10) with empty deletions proves (1) for the original law. See [`C3b.pick_diff` and `C3b.selected_cost`](KatzTao/Record/Sampling.lean).
 
-For nonempty $E$, put the uniform law on one representative of each difference. Then $\ell=\log D$. Bound the four entropies by the logarithms of the respective image sizes and exponentiate (10) with empty deletions. The weights sum to $5250$. The empty set satisfies both cardinality estimates directly.
+For nonempty $E$, put the uniform law on one representative of each difference. Then $\ell=\log D$. Bound the four entropies by the logarithms of the respective image sizes and exponentiate (10) with empty deletions. The weights sum to $5152$. The empty set satisfies both cardinality estimates directly.
 
 ### A strict gain for every finite scale
 
@@ -293,15 +311,15 @@ Take the same uniform law and write $M=M_4>1$. For each of the two variables $y,
 $$
 H\le\log(M-1/10)+p\log(10/9)\le\log M-1/(10M)+p/9.
 $$
-For $p\le7/(8M)$ this gives the first alternative. Either entropy saving suffices in (10), since $1479/(360M)\ge4/M^3$.
+For $p\le7/(8M)$ this gives the first alternative. Either entropy saving suffices in (10), since $1451/(360M)\ge4/M^3$.
 
 In the remaining case write $l<u$ for the extreme ordinates on the transversal, and $\mathcal S,\mathcal X$ for its sets of sums and abscissas. The translates $\mathcal S-l$ and $\mathcal S-u$ each have $M$ elements and different maxima. They cannot both lie in $\mathcal X$. If $s-l\notin\mathcal X$ for some $s\in\mathcal S$, choose $r=l$ and $\mathcal B=\{s\}$. Every occurrence of $s$ has ordinate strictly greater than $l$, as required. If $s-u\notin\mathcal X$, use the reversed cut at $-u$ with sum $-s$. In either case
 $$
 8\eta+6\eta'\ge6\left(\frac7{8M}\right)^3\ge\frac4{M^3}.
 $$
-This proves the strict estimate by (10). See [`Ordered.strict_entropy` and `Ordered.strict_four`](KatzTao/Strict.lean).
+This proves the strict estimate by (10). See [`Triangle.strict_entropy` and `Triangle.strict_four`](KatzTao/Strict.lean).
 
-## 6. The earlier exponent and its barrier
+## 6. The limits of the crossing rules
 
 ### The one-edge calculation (PROVED)
 
@@ -424,21 +442,87 @@ t_I\le2q,\qquad t_G\le4q,\qquad h_I+h_G\le n-m+8q.
 $$
 At the model above the right side is $434$. The supporting line $F(t)\ge497-70t$ forces $h_I\ge357$ and $h_G\ge217$, with sum at least $574$. Thus even the first application, before any ordered deletion, gives a constraint absent from the enlarged model. This is [`Barrier.no_split` and `Barrier.independent`](KatzTao/Tree.lean).
 
-The same model has $3001\ell-5250m=739$. Consequently the new inequality itself escapes the old closure. In the notation of [`Barrier.beyond`](KatzTao/Tree.lean),
+The same model has $3001\ell-5250m=739$. Thus even the intermediate bound escapes the old closure. In the notation of [`Barrier.beyond`](KatzTao/Tree.lean),
 $$
 \neg\Bigl(\forall m,\ell,n,q,R,z,\quad
 \operatorname{Closure}(m,\ell,n,q,R,z)\ \Longrightarrow\
 3001\ell\le5250m\Bigr).
 $$
-Here $R$ is the relation of allowed states. Theorem 1 proves the inequality for actual projection data. Theorem 2 concerns deductions from the specified rules and gives no lower bound for $C_{3c}$.
+Here $R$ is the relation of allowed states. The two-output argument in Section 5 proves the inequality for projection data.
 
-## 7. Three projections
+### The sharp exponent for the ordered crossing rules
+
+Keep the enlarged model, including (11). At each state $(a,d)$ require two simultaneous outputs $(i,u),(j,v)$ satisfying
+$$
+\begin{aligned}
+i&\le a+q, & j&\le2a+2q,\\
+u+v+\varepsilon&\le d+3q+j, & 2v+\varepsilon&\le d+3q+j,\\
+u+v+\varepsilon&\le d+3q+a+i.
+\end{aligned}
+$$
+These are the three lines of (5) at equal input bounds. Every [cut loss](KatzTao/Triangle.lean) is in $[0,1]$. We first fix a credit $\varepsilon$ in this interval.
+
+**Optimality theorem (PROVED).** There exists a constant $K$ such that $\ell\le rm+K$ in every such model if and only if $r\ge5152/2945$. The equivalence persists if the same model must allow every credit in $[0,1]$, so one may choose it afresh at each crossing. See [`Barrier.Triangle.optimal` and `simultaneous`](KatzTao/Model.lean).
+
+*Proof.* The seven applications in Section 5 give $2945\ell+14\varepsilon\le5152m$ by [`Barrier.Triangle.bound`](KatzTao/Limit.lean). To see sharpness take any real $c\ge1$ and put
+$$
+(m,\ell,n,q)=(5890c-2,10304c-5,8842c,14c+6).
+$$
+Interpolate $F$ linearly between the following knots and continue it by zero.
+$$
+\begin{array}{c|rrrrrrrrrrrr}
+x&0&1&2&3&4&5&6&8&10&12&14&313/14\\ \hline
+F(x)&8842&2966&2002&1441&1048&795&673&533&421&318&234&0
+\end{array}
+$$
+Set $f(a)=cF(a/(14c))$ and $C(a)=\min(a,n)$. Allow precisely the states in $[0,n]^2$ with $d\ge f(a)$. Convexity and monotonicity give mixtures, weakening and concatenation as before. The initial state is $(14c,2966c)$ and $z(a)=n+C(a)-f(a)$ for $a\ge0$.
+
+For an output with nominal cost $w$ take $(C(w),f(w))$. Use nominal costs $a+14c,2a+28c$ for the crossing and $a+b,2a+2b+14c$ for the midpoint rule on inputs of costs $a,b$. Before truncation the two checks, in units $x=a/(14c), y=b/(14c)$, are
+$$
+\begin{aligned}
+F(x+1)+F(2x+2)&\le F(x)+56+28x,\\
+F(x+y)+F(2x+2y+1)+1462&\le F(x)+F(y)+42x+28y+14.
+\end{aligned}
+$$
+The first inequality bounds the sum of the two new deficits. It also bounds twice the second deficit since $F$ decreases. For the midpoint rule use $\ell-n=1462c-5$. The extra $6$ in $q$ absorbs any credit up to one.
+
+The [affine inequalities](KatzTao/Limit.lean) follow by writing $F$ as the maximum of zero and the eleven extended line segments. For each pair of output lines, bound the input values below by their supporting lines. The Lean proofs `crossing` and `pairing` check all such inequalities for nonnegative inputs. If the larger nominal cost exceeds $n$, its deficit is zero and the smaller output deficit is at most the first input deficit. This proves the truncated bounds since $n\ge1462c$. The [remaining checks](KatzTao/Model.lean) use these same bounds for (11), with $C(a)\le a$ and $C(b)\le b$.
+
+Finally $\ell-rm=(10304-5890r)c+2r-5$ is unbounded as $c$ grows whenever $r<5152/2945$. The example consists of scalar states. It gives no lower bound on $C_{3c}$.
+
+## 7. Three projections (3b)
 
 Let $G$ be an abelian group and $E\subseteq G^2$ finite. Keep the notation $X,Y,S,D$ and put $M=\max(X,Y,S)$. Define
 $$
 p=\frac{5435582}{2985125},\qquad
 \gamma=\frac{623574}{2985125},\qquad p_0=1.820887.
 $$
+
+**Three-projection bound (PROVED).** With no hypothesis on a fourth projection,
+$$
+D^{283559003}\le M^{516329538},\qquad
+C_{3b}\le\frac{516329538}{283559003}<p.
+$$
+The graph bound holds in every abelian group, including for the empty graph. The corresponding inequality for any finitely supported joint law is
+$$
+283559003H(x-y)\le194670349\bigl(H(x)+H(y)\bigr)+126988840H(x+y).
+$$
+See [`C3b.Tilt.weighted_entropy_inequality` and `c_all_abelian_upper_bound`](KatzTao/ThreeImproved.lean).
+
+**NUMERICAL.** The [provisional value listed for 3b](https://github.com/teorth/optimizationproblems/blob/main/constants/3b.md) is $p\approx1.820889242494$. The new exponent is about $1.820889241877$. The difference is only $6.17\times10^{-10}$. The [exact comparison](KatzTao/ThreeImproved.lean) uses $5435582\cdot283559003-516329538\cdot2985125=522496$.
+
+*Proof.* Use the seven points of Appendix B. The only change to the inequalities used in the certificate is to replace $E_{40}(d,u,o,a)$ by $T_{40}(d,u,o,a)$, where $T_k$ is defined at the end of Appendix A. The new inequality increases the weight of one conditional mutual information to reduce the weight of another. Reweighting the rows as in Appendix B gives, on a difference transversal,
+$$
+\begin{aligned}
+850677009H(x,y)\le{}&584018742H(x)+584003352H(y)\\
+ &+380966520H(x+y).
+\end{aligned}
+$$
+Add the inequality with $x,y$ interchanged and divide by six. The support condition is preserved since the difference changes sign. Selecting one point in each difference fibre as in Section 5 now gives the stated entropy bound. Take the uniform law on a transversal to obtain the graph bound for $D>0$. The case $D=0$ is immediate.
+
+### Finite estimates at the preceding exponent
+
+The previous certificate remains useful at small scales. It gives the following estimate at $p$, with a correction large enough to reach $p_0$ on the indicated range.
 
 **Theorem 3 (PROVED).** If $E$ is nonempty, put $U=M^p$ and $r=M^2/U$. Then
 $$
@@ -514,17 +598,25 @@ Combining Lemma 6 with (13) proves the finite-range assertion for $M\ge2$ by mon
 
 **PROVED, conditional on the fourth projection.** Let $E\subseteq\mathbb R^2$ be finite and $M\ge\max(X,Y,S)$ an integer. If $T^{250}\le M^{321}$, then
 $$
-D^{750250}\le M^{1366034}.
+D^{736250}\le M^{1340540}.
 $$
-Indeed Theorem 1 gives $D^{3001}\le M^{4496}T^{754}$. Raise this to the power $250$ and use the hypothesis. The resulting exponent is smaller than $p$ of Section 7, but the hypothesis on $T$ is extra. See [`Ordered.three_conditional` and `Ordered.comparison`](KatzTao/TripleBound.lean).
+Indeed Theorem 1 gives $D^{2945}\le M^{4412}T^{740}$. Raise this to the power $250$ and use the hypothesis. The [new conditional exponent](KatzTao/Triangle.lean) improves on [$1366034/750250$](KatzTao/TripleBound.lean) under the same hypothesis. The comparison with the unconditional bound in Section 7 is strict.
 
-### A second finite correction without a fourth projection
+### Missing triples without a fourth projection
 
 **PROVED.** Keep $p,\gamma,U,r$ from Section 7 and put $\rho=267387/2985125$. Let $N$ be the number of distinct triples $(c,s,b')$ for which there exist $a,b,a',z$ with
 $$
 (a,b),(a,c),(a',b'),(a',z)\in E,\qquad s=a+b,\qquad s-c=a'+b'-z.
 $$
-We have
+Take $M=\max(X,Y,S)$. At the new exponent we have
+$$
+D^{283559003}\le X^{194672914}Y^{143869246}S^{101589571}N^{25399269}.
+$$
+For $M>1$ the right side is at most
+$$
+M^{440131731}(M^3+1-M)^{25399269}<M^{516329538}.
+$$
+See [`Ordered.tilted_power` and `strict_tilted`](KatzTao/ThreeImproved.lean). We first explain the argument with the previous weights, which also retain the diagonal correction. They give
 $$
 D^{2985125}\le X^{2049390}Y^{1514562}S^{1069469}N^{267387}.
 $$
@@ -547,9 +639,18 @@ Indeed the two omitted rows sum before weighting to $2H(b)+H(s)-J$. Join $(c,s)$
 
 To keep both corrections, use (15) and $\log N\le3\log M-(1-N/M^3)$ instead. This adds $\rho D(1-N/M^3)$ to the right side of (16). For $2D>U$ the argument following (16) applies unchanged. For $2D\le U$, the left side of the asserted finite bound is at most $(1+\rho)U/2+\gamma U\le U$.
 
-It remains to count the missing triples. If $Y<M$ or $S<M$, then $N\le(M-1)M^2$ suffices. Otherwise take $Y=S=M$, with $M>1$ since $M=1$ is immediate. Let $c_-,c_+$ be the extreme ordinates and $s_-,s_+$ the extreme sums. At $(c,s)=(c_+,s_-)$, the value $s-c$ is minimal, so $z=c_+$ and $a'+b'=s_-$. Since $(a',z)\in E$, we have $a'\le s_+-c_+$. At $(c_-,s_+)$ we get $a'+b'=s_+$ and $a'\ge s_+-c_+$ because $b'\le c_+$. At either corner $a'$ determines $b'$. The two ranges share at most one abscissa, giving at most $X+1\le M+1$ choices across the two corners together. This deletes at least $M-1$ of the $M^3$ possible triples, as in [`Ordered.corners`](KatzTao/Box.lean). The bound retains the exponent $p$.
+It remains to count the missing triples. If $Y<M$ or $S<M$, then $N\le(M-1)M^2$ suffices. Otherwise take $Y=S=M$, with $M>1$ since $M=1$ is immediate. Let $c_-,c_+$ be the extreme ordinates and $s_-,s_+$ the extreme sums. At $(c,s)=(c_+,s_-)$, the value $s-c$ is minimal, so $z=c_+$ and $a'+b'=s_-$. Since $(a',z)\in E$, we have $a'\le s_+-c_+$. At $(c_-,s_+)$ we get $a'+b'=s_+$ and $a'\ge s_+-c_+$ because $b'\le c_+$. At either corner $a'$ determines $b'$. The two ranges share at most one abscissa, giving at most $X+1\le M+1$ choices across the two corners together. This deletes at least $M-1$ of the $M^3$ possible triples, as in [`Ordered.corners`](KatzTao/Box.lean). This proves the earlier finite estimate at $p$.
 
-## 9. Small integer sumsets (3a)
+For the new power inequality omit the same two rows, now of weight $76197807$ each. By [`C3b.Tilt.certificate_join`](KatzTao/Record/Certificate.lean),
+$$
+\begin{aligned}
+850677009\log D\le{}&584018742H(a)+76205502H(b)+304768713H(s)\\
+ &+177701118H(b,c)+76197807J.
+\end{aligned}
+$$
+Use $H(b,c)\le2\log Y$ and $J\le\log N$, then divide by three and exponentiate. The corner count gives strictness.
+
+## 9. Integer sumsets (3a, 3d and 3e)
 
 **PROVED.** For nonempty finite $A,B,C\subset\mathbb Z$ write $a,b,c$ for their sizes, $D=|A-B|$ and $S=|A+B|$. Then
 $$
@@ -575,7 +676,74 @@ If $S\le Ka$ for a positive integer $K$, [`Integer.window`](KatzTao/Integer.lean
 $$
 D>KS^{162/125}\quad\Longrightarrow\quad S^{37}<b^{125}<S^{88}.
 $$
-In fact $D\le ab\le Sb$ gives the first inequality. The triangle estimate implies $Db\le S|B+B|$ since $D\le ab$, so $Db\le S^3/a\le KS^2$ gives the second. The finite correction is unnecessary for this implication. The argument leaves the middle range open and gives no new unconditional exponent for 3a.
+In fact $D\le ab\le Sb$ gives the first inequality. The triangle estimate implies $Db\le S|B+B|$ since $D\le ab$, so $Db\le S^3/a\le KS^2$ gives the second. The finite correction is unnecessary for this implication. We can improve the lower endpoint by counting fivefold sums.
+
+### Growth and fivefold sums
+
+**PROVED.** Write $kB$ for the sumset of $k$ copies of $B$. For $k\ge1$ we have
+$$
+a^{k-1}(|kB|+a-1)\le S^k,\qquad D^{10}\le S^{10}b^5|5B|.
+$$
+For the [growth estimate](KatzTao/OrderedGrowth.lean), choose a nonempty $R\subseteq A$ minimizing $|R+B|/|R|$. Write $r=|R|$. Petridis's inequality gives $|R+kB|\le r(S/a)^k$. Ordering the summands gives $|R+kB|\ge r+|kB|-1$. Thus $|kB|-1\le r((S/a)^k-1)\le a((S/a)^k-1)$, as required.
+
+For the [second bound](KatzTao/Fivefold.lean) take a uniform difference transversal $(X,Y)$ and put $d=\log D$, $x=H(X)$, $s=\log S$. We use the partial sums argument of [Tomar, Section 4.1, following Kleinwaks](https://hexagonmath.org/pdf/2611.00469v1#page=8). Let $Z$ be a sum of ordinates independent of $(X,Y)$ with $H(Z)\ge L$ and $H(X+Z)\le U$. The pair $(X+Z,Z+Y)$ reveals $X-Y$, hence $X,Y,Z$. Therefore $H(Z+Y)\ge L+d-U$.
+
+Draw $Y'$ as a copy of $Y$ over $Z$. The sum $Z+Y'$ has the law of $Z+Y$ and is independent of $(X,Y)$. Apply (2) to $(X+Z,Y')$ and $(X+Y',Z)$ with common sum $X+Z+Y'$. Independence gives
+$$
+H(X+Z+Y')+x\le H(X+Z)+H(X+Y')\le U+s.
+$$
+Starting at $Z=0$, iterate $(L,U)\mapsto(L+d-U,U+s-x)$ five times from $(0,x)$. This gives $\log|5B|\ge5d-10s+5x$. Use $x\ge d-\log b$ to finish.
+
+Combining the two inequalities with $k=5$ gives
+$$
+a^4\bigl(D^{10}+(a-1)S^{10}b^5\bigr)\le S^{15}b^5.
+$$
+Thus $S\le Ka$ implies $D^{10}\le K^4 S^{11}b^5$. Together with the earlier upper endpoint this gives [`Integer.refined_window`](KatzTao/Window.lean),
+$$
+D>KS^{162/125}\quad\Longrightarrow\quad S^{49}<b^{125}<S^{88}.
+$$
+The middle range remains open here. This gives no new unrestricted exponent for 3a.
+
+### Two finite corrections
+
+**PROVED.** Now put $S=|A+A|$ and $D=|A-A|$. Taking $B=-A$ and $k=2$ in the growth estimate gives [`Integer.normalized`](KatzTao/OrderedGrowth.lean) for 3d,
+$$
+a(S+a-1)\le D^2.
+$$
+For 3e, suppose $a>1$. The $a$ diagonal pairs give only one difference, so $D+a\le a^2+1$. The triangle inequality with all three sets equal gives $a^2+(D+a)(a-1)\le S^2$. Together these imply $D(a+1)\le S^2$ since $2D\le2a^2-2a+2\le2a^2-a$. Also $D+3a\le(a+1)^2$. Squaring the preceding estimate gives [`Integer.unnormalized`](KatzTao/OrderedGrowth.lean),
+$$
+D^2(D+3a)\le S^4.
+$$
+The two corrections are strict for $a>1$ at the exponents $2$ and $4/3$, respectively.
+
+## 10. Six projections
+
+**PROVED.** Let $E$ be a finite subset of $V\times V$ for a real vector space $V$. Let $b,s$ be nonzero real numbers. If the six forms
+$$
+x,\quad y,\quad (1-b)x-y,\quad (1+b)x-y,\quad bx+sy,\quad bx-sy
+$$
+each take at most $M$ values, the number $D$ of differences satisfies
+$$
+D^{44013}\le M^{77018},\qquad \frac{77018}{44013}<\frac{322306}{184183}.
+$$
+For $b=1$ the third form is redundant. See [`Six.six_vector`, `six_slope` and `five_slope`](KatzTao/Six.lean) and the [earlier counting bound](KatzTao/Slopes.lean).
+
+*Proof.* A linear functional separating the finitely many differences preserves $D$ and can only decrease each input count. Indeed, the excluded functionals form a finite union of proper hyperplanes. Work on the line and assume $E$ nonempty. On a uniform transversal put $d=x-y$, $X=bx$, $Z=sy$, $\ell=\log D$, $m=\log M$. Copy over $X$, writing $Z'$ for the second ordinate after scaling. The two differences in the copy have joint entropy $2\ell-H(X)\ge2\ell-m$.
+
+The endpoints $d+Z'$ and $d-Z'$ each have two readings. For the first use $(d-X,Z'+X)$ and $(d+X,Z'-X)$. For the second use $(d-X,Z'-X)$ and $(d+X,Z'+X)$. Each pair of readings together gives $d,X,Z'$ and hence both points. Each individual reading costs at most $2m$. More generally, for each sign one may choose events in $d-X$ and $Z\pm X$ forcing $X$ onto opposite sides of a cut. If both products of event probabilities are at least $g$, the first reading for each endpoint costs at most $2m-g$ by Section 3. Empty events allow $g=0$.
+
+By (2) each endpoint has entropy at most $n=5m-2\ell-g$. Their sum and difference recover $d,Z'$. Hence their edge satisfies (3) with $\beta=m$ and $q=n+2m-2\ell$. This is enough to use Lemma 3 in either direction.
+
+For every edge between these endpoint laws, including equal laws, consider a bound $i(\ell-n)\le128h+u q+vt$. Apply Lemma 3 to two copies of this edge. Use the bound with coefficients $(i,u,v)$ on the first output and $(j,r,w)$ on the second. The costs are at most $2t$ and $4t+q$. Adding the bounds and using (7) gives the new coefficients
+$$
+\left(\frac{128+i+j}{2},\frac{128+w+u+r}{2},\frac{640+2v+4w}{2}\right).
+$$
+Begin with two zero triples and at each step take the most recent triple first and its predecessor second. Seven steps give $(313,5383,27200)$. On the initial edge this yields
+$$
+313(\ell-n)\le128(n-m+q)+32583q,\qquad
+132039\ell+33152g\le231054m.
+$$
+Take $g=0$ and divide by three. The iteration and the more general estimate are [`Six.bridge` and `Six.entropy`](KatzTao/Six.lean).
 
 ## Appendix A. The four-variable inequalities
 
@@ -660,6 +828,48 @@ $$
 \end{aligned}
 $$
 To verify the identity subtract $(k^2+2k-2)[22,15]=0$ from the right side and replace masks $22,20,18,16$ by $7,5,3,1$, respectively, on both sides. Each displayed coefficient of a bracket is nonnegative. Induction proves the lemma.
+
+### Changing two coefficients
+
+**PROVED.** In the mask notation define $A_0=1076/285$, $B_0=8/95$ and
+$$
+T_k=E_k+A_0[5,6]-B_0[3,6].
+$$
+We increase the coefficient of $I(A;B\mid C)$ and decrease that of $I(A;C\mid B)$. For $k\ge3$ we have $T_k\ge0$ by [`C3b.Tilt.valid`](KatzTao/Record/Tilt.lean).
+
+*Proof.* For $k=3$ take the same copies $R,S,T,U$ as in Lemma 7, following the pattern of [Dougherty, Freiling and Zeger, Section VIII, inequality 109](https://arxiv.org/pdf/1104.3602#page=19). The next table again gives triples $i,j,w$. The sum of $w[i,j]$ over the table, plus
+$$
+16E_4(A,B,C,D)+4E_{22}(A,(B,T),(C,R),D),
+$$
+equals $570T_3$. Both additional terms are nonnegative by Lemma 7.
+
+```
+  i   j    w      i   j    w      i   j    w      i   j    w
+181 182  275    149 150  275    137 138  275     37  38  550
+ 51  54  550    165 180  275    129 144 1650     47  62  363
+ 39  54  550      5  20 4858    133 164  275     87 118 3208
+ 23  54 3758     17  48  550     15  46  363      3  34  550
+127 254  275    162 176  275    143 157  275    134 148  275
+ 98 112  458     35  49  550     14  28   88     38 100  458
+ 22  84 1188      7  69 1012     54 180  275     14 140  275
+132 136  275     71  83 1100    132 160  275     68  96  458
+  5  33  550     54 114  458     15  75   88     54 178  275
+ 21 145  550     15 139  275    142 150  275    141 149  275
+ 79  87   88     47  55 4858     15  23 3120    159 183  275
+158 182  275     95 119 3208     30  54   88     15  39 4858
+ 31  87 3120     10  66   88    127 247  550     10 130  275
+  9 129  275     54 102  458     52 164  275     54  86 2292
+ 48  80  458     34  66  458    119 215  550     48 144  275
+ 34 130  275    127 191  275    126 190  275     87 151  550
+```
+
+To check the identity subtract $8704[54,15]+3208[85,63]+1100[147,127]=0$. Use the same three arrays of mask replacements as before, adding $84\mapsto22$ and $69\mapsto7$ to the middle array. Both follow from the second copy.
+
+For the induction step the calculation in Lemma 7 gives the difference of the two $T$ terms with three changes. The coefficients of $[5,20]$, $[3,18]$ and $[15,23]$ become
+$$
+l+A_0,\qquad l-B_0,\qquad k^2-2+A_0-B_0,
+$$
+respectively. All are positive for $k\ge4$. For the mask check subtract $(k^2+2k-2+A_0-B_0)[22,15]=0$ from the right side. This proves the assertion. The identities are `account` and `stepSum` in [the Lean certificate](KatzTao/Record/Tilt.lean).
 
 ## Appendix B. The seven-vertex calculation
 
@@ -749,3 +959,26 @@ Three steps suffice to check the cancellation.
 3. Sum coefficients in each class, dropping the empty word. In the order $a,b,s,bc,ab$ the nonzero totals are $2049390,802188,1336856,623574,-2985125$.
 
 For the subgroup operations one may use integer row reduction. In each successive column use the Euclidean algorithm on rows with all preceding entries zero, retaining a positive pivot and reducing entries above it modulo the pivot. This uses only invertible integer row operations. The nonzero rows in this form are unique. Indeed the first pivot generates the projection onto the first nonzero column. The remaining rows give the reduced basis of the kernel of that projection by induction, and reduction modulo their pivots fixes the first row uniquely. The calculation yields (18), which is (14) since $s=a+b$.
+
+### Weights for the improved three-projection bound
+
+**PROVED.** Keep the words and the rows in the table, with row 7 still omitted. Multiply every displayed weight by $285$, then add the indicated correction to each row listed below. Unlisted rows receive no correction.
+$$
+\begin{array}{r|l@{\qquad}r|l}
+\text{change}&\text{rows}&\text{change}&\text{rows}\\ \hline
+16016&0&-17472&1\\
+-7488&2,8,11,13,18,26&-14976&4\\
+-3744&5,9,10,27,35,36,49&-2496&6,23,39\\
+54704&16,37,44,50,51,54&-1248&17\\
+-58448&21,28,40,42,47,52,53&50960&29,45
+\end{array}
+$$
+All the resulting weights are nonnegative. The last two terms now have the form
+$$
+45600E_3(dc,da,ud,n)+14820T_{40}(d,u,o,a).
+$$
+The same cancellation in the order $a,b,s,bc,ab$ gives
+$$
+584018742,\quad228601116,\quad380966520,\quad177701118,\quad-850677009.
+$$
+This is [`C3b.Tilt.certificate_pair`](KatzTao/Record/Certificate.lean). Using $H(b,c)\le2H(b)$ changes the second coefficient to $584003352$, proving the inequality used in Section 7. Omitting rows 8 and 11 instead leaves the joint observation used in Section 8.
