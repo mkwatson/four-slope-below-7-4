@@ -1,156 +1,147 @@
 module
 
-public import KatzTao.Reduction
+public import KatzTao.Growth
+public import KatzTao.Tensor
 
-/-! Products over the reals and removal of a uniform multiplicative
-constant. The argument uses natural powers throughout. -/
+/-! Combine the mixed count with the original projections and remove polynomial losses. -/
 @[expose] public section
-
 namespace KatzTao.Mid
-open Finset Splice Walk
+open Finset
 noncomputable section
-variable {E F : Plane} {M N : ℕ}
 
-def combine (c : ℝ) (p : Box) : Point := (p.1.1+c*p.2.1,p.1.2+c*p.2.2)
+variable {E : Plane} {M : ℕ}
 
-lemma separate (g : Graph E M) (h : Graph F N) :
-    ∃ c : ℝ, Set.InjOn (fun p => delta (combine c p)) (E ×ˢ F : Finset Box) := by
-  let U := E ×ˢ F
-  let ratio (r : Box × Box) :=
-    (delta r.2.1 - delta r.1.1) / (delta r.1.2 - delta r.2.2)
-  let B := insert 0 ((U ×ˢ U).image ratio)
-  obtain ⟨m,_,hm⟩ := exists_max_image B id ⟨0,mem_insert_self _ _⟩
-  refine ⟨m+1,?_⟩
-  intro p hp r hr he
-  have eq : (m+1)*(delta p.2-delta r.2) = delta r.1-delta p.1 := by
-    simp only [delta,combine] at he ⊢
-    linarith
-  have h₂ : delta p.2 = delta r.2 := by
-    by_contra hh
-    have ht : m+1 = ratio (p,r) := (eq_div_iff (sub_ne_zero.mpr hh)).mpr eq
-    have hB : ratio (p,r) ∈ B := mem_insert_of_mem (mem_image_of_mem _
-      (mem_product.mpr ⟨hp,hr⟩))
-    have hle : ratio (p,r) ≤ m := hm _ hB
-    linarith
-  have h₁ : delta p.1 = delta r.1 := by rw [h₂,sub_self,mul_zero] at eq; linarith
-  exact Prod.ext (g.diff (mem_product.mp hp).1 (mem_product.mp hr).1 h₁)
-    (h.diff (mem_product.mp hp).2 (mem_product.mp hr).2 h₂)
+lemma rich_part (g : Graph E M) (hm : 0 < M) :
+    ∃ A : Plane, Graph A M ∧ Rich A M ∧ E.card ≤ 2*A.card := by
+  let n := E.card / (2*M)
+  let A := E.filter fun e => n < (E.filter fun f => f.2 = e.2).card
+  have ha : A ⊆ E := filter_subset ..
+  have lo : (E \ A).card ≤ n*M :=
+    thin_bound E Prod.snd n (E.image Prod.snd) (fun _ he => mem_image_of_mem _ he) g.y
+  have h (f : Point → ℝ) := card_le_card (image_mono f ha)
+  refine ⟨A,⟨g.diff.mono (fun _ hx => ha hx),(h _).trans g.x,(h _).trans g.y,
+    (h _).trans g.s,(h _).trans g.t⟩,?_,?_⟩
+  · intro y hy
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hy
+    have hd := (mem_filter.mp he).2
+    have hs : E.filter (fun f => f.2 = e.2) ⊆ A.filter (fun f => f.2 = e.2) := by
+      intro f hf
+      obtain ⟨hh,eq⟩ := mem_filter.mp hf
+      exact mem_filter.mpr ⟨mem_filter.mpr ⟨hh,by rwa [eq]⟩,eq⟩
+    have hu := (Nat.div_lt_iff_lt_mul (by positivity : 0 < 2*M)).mp
+      (lt_of_lt_of_le hd (card_le_card hs))
+    rw [mul_comm] at hu
+    exact (card_le_card ha).trans hu.le
+  · have hn : n*(2*M) ≤ E.card := Nat.div_mul_le_self ..
+    nlinarith only [lo,hn,card_sdiff_add_card_eq_card ha]
 
-lemma product_graph (g : Graph E M) (h : Graph F N) :
-    ∃ U : Plane, Graph U (M*N) ∧ U.card = E.card*F.card := by
-  obtain ⟨c,hc⟩ := separate g h
-  let U := (E ×ˢ F).image (combine c)
-  have hin : Set.InjOn (combine c) (E ×ˢ F : Finset Box) := fun _ hp _ hr he =>
-    hc hp hr (congrArg delta he)
-  have bound (f : Point → ℝ) (hf : ∀ p, f (combine c p) = f p.1 + c*f p.2)
-      (he : (E.image f).card ≤ M) (hh : (F.image f).card ≤ N) :
-      (U.image f).card ≤ M*N := by
-    have hs : U.image f ⊆ ((E.image f) ×ˢ (F.image f)).image (fun z => z.1 + c*z.2) := by
-      intro a ha
-      obtain ⟨p,hp,rfl⟩ := mem_image.mp ha
-      obtain ⟨r,hr,rfl⟩ := mem_image.mp hp
-      obtain ⟨h₁,h₂⟩ := mem_product.mp hr
-      exact mem_image.mpr ⟨(f r.1,f r.2),mem_product.mpr
-        ⟨mem_image_of_mem _ h₁,mem_image_of_mem _ h₂⟩,(hf r).symm⟩
-    refine (card_le_card hs).trans (card_image_le.trans ?_)
-    rw [card_product]
-    exact Nat.mul_le_mul he hh
-  refine ⟨U,⟨?_,bound _ (fun _ => rfl) g.x h.x,bound _ (fun _ => rfl) g.y h.y,
-    bound sumOf (by intro p; unfold sumOf combine; dsimp; ring) g.s h.s,
-    bound twice (by intro p; unfold twice combine; dsimp; ring) g.t h.t⟩,
-    (card_image_of_injOn hin).trans (card_product ..)⟩
-  intro p hp r hr he
-  obtain ⟨a,ha,rfl⟩ := mem_image.mp hp
-  obtain ⟨b,hb,rfl⟩ := mem_image.mp hr
-  exact congrArg (combine c) (hc ha hb he)
+set_option exponentiation.threshold 5000
 
-lemma power_graph (g : Graph E M) (n : ℕ) :
-    ∃ U : Plane, Graph U (M^(n+1)) ∧ U.card = E.card^(n+1) := by
-  induction n with
-  | zero => simpa using (show ∃ U : Plane, Graph U M ∧ U.card = E.card from ⟨E,g,rfl⟩)
-  | succ n ih =>
-    obtain ⟨U,h,he⟩ := ih
-    obtain ⟨V,hv,ev⟩ := product_graph h g
-    refine ⟨V,by rw [pow_succ M]; exact hv,?_⟩
-    rw [ev,he,← pow_succ]
-
-lemma remove_constant {A B C : ℕ} (h : ∀ n : ℕ, A^(n+1) ≤ C * B^(n+1)) : A ≤ B := by
-  by_cases hz : B = 0
-  · simpa [hz] using h 0
-  have hb : 0 < B := Nat.pos_of_ne_zero hz
-  by_contra! ha
-  have growth (n : ℕ) : (B+n)*B^n ≤ B*A^n := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      calc
-        _ = (B+n+1)*(B^n*B) := by rw [pow_succ,← add_assoc]
-        _ ≤ (B+n)*B^n*(B+1) := by nlinarith only [Nat.zero_le (n*B^n)]
-        _ ≤ B*A^n*A := Nat.mul_le_mul ih ha
-        _ = _ := by rw [pow_succ,mul_assoc]
-  let n := B*C
-  have e : (B+(n+1))*B^(n+1) ≤ (B*C)*B^(n+1) :=
-    (growth (n+1)).trans ((Nat.mul_le_mul_left B (h n)).trans (mul_assoc ..).symm.le)
-  have t := Nat.le_of_mul_le_mul_right e (pow_pos hb _)
-  unfold n at t
-  omega
-
-set_option exponentiation.threshold 8000
-
-/-- Eliminate the inverse-density parameter without estimating roots. -/
-lemma eliminate {L K a b : ℕ} (hm : 0 < M) (hl : M ≤ L)
-    (h₁ : K * L^4 ≤ a * M^7) (h₂ : M^2 ≤ b * K^1064 * L) :
-    L^4255 ≤ (b*a^1064)*M^7446 := by
+theorem reduction {m : ℕ} (g : Graph E M) (hm : 0 < M) (hl : M ≤ E.card) (hr : Rich E M)
+    (hm' : 0 < m) (hsize : (32*M^5)^4 < 2^m) :
+    ∃ K : ℕ, K * E.card^4 ≤ 131072 * M^7 ∧
+      E.card^10 ≤ 2^28 * m^30 * K^609 * M^17 := by
+  obtain ⟨P,F,q,H,hq,sys,h₂,hhigh,hK⟩ := setup g hm hl
+  let K := 64*q
   have hn := hm.trans_le hl
-  apply Nat.le_of_mul_le_mul_left _ (show 0 < M^2*L by positivity)
+  have hs : P.card ≤ 32*M^5 := (Nat.le_mul_of_pos_right _ (pow_pos hn _)).trans h₂
+  have hw := combined sys hq rfl g hm hl (Finset.Subset.refl _) hr hm'
+    (lt_of_le_of_lt (Nat.pow_le_pow_left hs 4) hsize)
+  refine ⟨K,hK,?_⟩
+  apply Nat.le_of_mul_le_mul_left _ (show 0 < M^4 * E.card^4 by positivity)
   calc
-    _ = M^2 * (L^4)^1064 := by
-      rw [mul_assoc,← pow_mul,← pow_succ']
-    _ ≤ (b*K^1064*L) * (L^4)^1064 := Nat.mul_le_mul_right _ h₂
-    _ = b*L*(K*L^4)^1064 := by rw [mul_pow]; ac_rfl
-    _ ≤ b*L*(a*M^7)^1064 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h₁ _)
+      _ = (M^4*E.card^8)*E.card^6 := by ring
+      _ ≤ (M^4*E.card^8)*(K^609*m^30*M*P.card^4*H^4) := Nat.mul_le_mul_left _ hw
+      _ = K^609*m^30*M*(P.card*E.card^2)^4*(H*M)^4 := by ring
+      _ ≤ K^609*m^30*M*(32*M^5)^4*(4*E.card)^4 := by gcongr
+      _ = _ := by ring
+
+/-- Apply the constant-removal lemma twice to absorb polynomial losses. -/
+lemma remove_polynomial {A B C d : ℕ}
+    (h : ∀ n : ℕ, A^(n+1) ≤ C*(n+1)^d*B^(n+1)) : A ≤ B := by
+  apply remove_constant (C := 2^d)
+  intro n
+  apply remove_constant (C := C*(n+1)^d)
+  intro m
+  have ht := h ((n+1)*m+n)
+  rw [add_assoc,← Nat.mul_succ, pow_mul, pow_mul B] at ht
+  calc
+    _ ≤ C*((n+1)*(m+1))^d*(B^(n+1))^(m+1) := ht
+    _ ≤ C*((n+1)*2^(m+1))^d*(B^(n+1))^(m+1) :=
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _
+        (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (Nat.lt_two_pow_self (n := m+1)).le) d))
+    _ = _ := by rw [mul_pow, mul_pow,← pow_mul, Nat.mul_comm (m+1) d,pow_mul]; simp only [mul_assoc]
+
+lemma eliminate {L K a b : ℕ} (h₁ : K * L^4 ≤ a * M^7) (h₂ : L^10 ≤ b * K^609 * M^17) :
+    L^2446 ≤ (b*a^609)*M^4280 := by
+  calc
+    _ = L^10*(L^4)^609 := by rw [← pow_mul,← pow_add]
+    _ ≤ b*K^609*M^17*(L^4)^609 := Nat.mul_le_mul_right _ h₂
+    _ = b*M^17*(K*L^4)^609 := by rw [mul_pow]; ac_rfl
+    _ ≤ b*M^17*(a*M^7)^609 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h₁ _)
     _ = _ := by
-      rw [mul_pow,← pow_mul]
-      rw [show M^(7*1064) = M^2*M^7446 by rw [← pow_add]]
+      rw [mul_pow,← pow_mul,show M^4280 = M^17*M^(7*609) by rw [← pow_add]]
       ac_rfl
 
-theorem graph_bound (g : Graph E M) : E.card^4255 ≤ M^7446 := by
-  by_cases hl : E.card ≤ M
-  · by_cases hz : M = 0
-    · have hzero := Nat.eq_zero_of_le_zero (hl.trans hz.le)
-      simp [hz,hzero]
-    exact (Nat.pow_le_pow_left hl _).trans
-      (Nat.pow_le_pow_right (Nat.pos_of_ne_zero hz) (by decide))
-  have hm : 0 < M := by
-    by_contra! h
-    have ht := state_count g
-    rw [Nat.eq_zero_of_le_zero h,zero_mul] at ht
-    have h' := lt_of_not_ge hl
-    exact (not_lt_of_ge ht) (pow_pos ((Nat.zero_le _).trans_lt h') _)
-  apply remove_constant (C := 1048576 * 32768^1064)
+theorem graph_bound (g : Graph E M) : E.card^1223 ≤ M^2140 := by
+  by_cases hm : M = 0
+  · have h := Nat.eq_zero_of_le_zero (g.x.trans hm.le)
+    have he := image_eq_empty.mp (card_eq_zero.mp h)
+    simp [he]
+  have h₀ := Nat.pos_of_ne_zero hm
+  let u := 21+20*M
+  apply (Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp
+  rw [← pow_mul,← pow_mul]
+  change E.card^2446 ≤ M^4280
+  apply remove_polynomial (C := 2^2446 * (2^28 * u^30 * 131072^609)) (d := 30)
   intro n
+  let m := u*(n+1)
+  have hu : 0 < u := by unfold u; positivity
+  have hm' : 0 < m := Nat.mul_pos hu (Nat.succ_pos _)
+  have hsize : (32*(M^(n+1))^5)^4 < 2^m := by
+    calc
+      _ ≤ (2^5*((2^M)^(n+1))^5)^4 := Nat.pow_le_pow_left
+        (Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left
+          (Nat.pow_le_pow_left (Nat.lt_two_pow_self (n := M)).le _) _)) _
+      _ = 2^((5+M*(n+1)*5)*4) := by rw [← pow_mul,← pow_mul,← pow_add,← pow_mul,mul_assoc M]
+      _ < _ := by
+        apply Nat.pow_lt_pow_right (by decide : 1 < 2)
+        unfold m u
+        nlinarith
   obtain ⟨U,h,hU⟩ := power_graph g n
-  have hu : M^(n+1) ≤ U.card := by
-    rw [hU]
-    exact Nat.pow_le_pow_left (le_of_not_ge hl) _
-  obtain ⟨K,h₁,h₂⟩ := reduction h (pow_pos hm _) hu
-  have ht := eliminate (pow_pos hm _) hu h₁ h₂
-  rw [hU,← pow_mul,← pow_mul, Nat.mul_comm (n+1) 4255, Nat.mul_comm (n+1) 7446,
-    pow_mul,pow_mul] at ht
-  exact ht
+  have hp : 0 < M^(n+1) := pow_pos h₀ _
+  obtain ⟨A,gA,hr,hA⟩ := rich_part h hp
+  have bound : A.card^2446 ≤ (2^28*m^30*131072^609)*(M^(n+1))^4280 := by
+    by_cases hl : M^(n+1) ≤ A.card
+    · obtain ⟨K,h₁,h₂⟩ := reduction gA hp hl hr hm' hsize
+      exact eliminate h₁ h₂
+    exact (Nat.pow_le_pow_left (le_of_not_ge hl) _).trans
+      ((Nat.pow_le_pow_right hp (show 2446 ≤ 4280 by decide)).trans
+        (Nat.le_mul_of_pos_left _ (by positivity)))
+  rw [← pow_mul,← pow_mul M,Nat.mul_comm 2446,Nat.mul_comm 4280,pow_mul,pow_mul,← hU]
+  calc
+    _ ≤ (2*A.card)^2446 := Nat.pow_le_pow_left hA _
+    _ = 2^2446*A.card^2446 := mul_pow ..
+    _ ≤ 2^2446*((2^28*m^30*131072^609)*(M^(n+1))^4280) := Nat.mul_le_mul_left _ bound
+    _ = _ := by
+      have rearrange (a b c d e f : ℕ) :
+          a*((b*(c*d)*e)*f) = a*(b*c*e)*d*f := by ac_rfl
+      unfold m
+      rw [mul_pow]
+      exact rearrange ..
 
 /-- The four input projections are x, y, x+y, x+2y. The output is x-y. -/
 theorem four_slope (E : Finset (ℝ × ℝ)) :
-    (E.image (fun p => p.1 - p.2)).card ^ 4255 ≤
+    (E.image (fun p => p.1 - p.2)).card ^ 1223 ≤
       (max (max (E.image Prod.fst).card (E.image Prod.snd).card)
         (max (E.image (fun p => p.1 + p.2)).card
-          (E.image (fun p => p.1 + 2*p.2)).card)) ^ 7446 := by
-  change (diffs E).card^4255 ≤ (scale E)^7446
+          (E.image (fun p => p.1 + 2*p.2)).card)) ^ 2140 := by
+  change (diffs E).card^1223 ≤ (scale E)^2140
   obtain ⟨F,_,g,h⟩ := transversal E
   rw [← h]
   exact graph_bound g
 
-theorem strict_gain : 4 * 7446 + 1 = 7 * 4255 := by decide
+theorem strict_gain : 4 * 2140 + 1 = 7 * 1223 := by decide
 
 end
 end KatzTao.Mid

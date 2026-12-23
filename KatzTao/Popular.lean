@@ -1,16 +1,28 @@
 module
 
-public import KatzTao.Splice
+public import KatzTao.Core
 
-/-! Popular half-differences of a finite set and the two Cauchy–Schwarz
-steps used to count configurations. -/
+/-! Popular half-differences and a counting lemma for rare shifts. -/
 @[expose] public section
 namespace KatzTao.Mid
-open Finset Splice
+open Finset
 noncomputable section
 
-abbrev Line := Finset ℝ
-abbrev Plane := Finset Point
+variable {k w : ℕ}
+
+lemma sum_lower {I J : Type} [DecidableEq J] {A : Finset I} {B : Finset J}
+    (f : I → J) (hm : ∀ a ∈ A, f a ∈ B)
+    (h : ∀ b ∈ B, w ≤ k * (A.filter fun a => f a = b).card) :
+    B.card * w ≤ k * A.card := by
+  rw [card_eq_sum_card_fiberwise (f := f) hm, mul_sum, ← smul_eq_mul, ← sum_const]
+  exact sum_le_sum h
+
+lemma sum_upper {I J : Type} [DecidableEq J] {A : Finset I} {B : Finset J}
+    (f : I → J) (hm : ∀ a ∈ A, f a ∈ B)
+    (h : ∀ b ∈ B, k * (A.filter fun a => f a = b).card ≤ w) :
+    k * A.card ≤ B.card * w := by
+  rw [card_eq_sum_card_fiberwise (f := f) hm, mul_sum, ← smul_eq_mul, ← sum_const]
+  exact sum_le_sum h
 
 def starts (P : Line) (z : ℝ) := P.filter fun a => a - 2*z ∈ P
 
@@ -19,7 +31,7 @@ def popular (P : Line) (k : ℕ) :=
   ((P ×ˢ P).image fun p => (p.1-p.2)/2).filter
     fun z => P.card ≤ k * (starts P z).card
 
-variable {P Z Y : Line} {k : ℕ} {a z : ℝ}
+variable {P Z Y A : Line} {a z : ℝ}
 
 lemma mem_starts : a ∈ starts P z ↔ a ∈ P ∧ a-2*z ∈ P := mem_filter
 
@@ -79,161 +91,43 @@ lemma pop_bound (hp : 0 < P.card) (k : ℕ) :
   apply Nat.le_of_mul_le_mul_left _ hp
   exact (links_lower P k).trans ((Nat.mul_le_mul_left k h).trans (by rw [mul_left_comm]))
 
-/-- The first twin shares its initial vertex. The second shares one
-shift and the other endpoint. -/
-abbrev Fan := Point × Point
-abbrev Square := Fan × Fan
+def fromSet (P A Z : Line) := (links P Z).filter fun e => e.1 ∈ A
+def localPop (P A : Line) (k : ℕ) :=
+  (popular P k).filter fun z => P.card ≤ k * ((starts P z).filter fun a => a ∈ A).card
 
-def fans (P Z : Line) := twins (links P Z) Prod.fst
-def tag (f : Fan) := (f.1.2, f.2.1-2*f.2.2)
-def squares (P Z : Line) := twins (fans P Z) tag
-
-def origin (s : Square) := s.1.1.1
-def u (s : Square) := s.1.1.2
-def v (s : Square) := s.1.2.2
-def t (s : Square) := s.2.2.2
-def c (s : Square) := origin s - 2*v s
-
-structure Data (P Z : Line) (s : Square) : Prop where
-  base : origin s ∈ P
-  hu : u s ∈ Z
-  hv : v s ∈ Z
-  ht : t s ∈ Z
-  left : origin s - 2*u s ∈ P
-  corner : c s ∈ P
-  far : c s + 2*t s - 2*u s ∈ P
-
-lemma data_of {s : Square} (hs : s ∈ squares P Z) : Data P Z s := by
-  obtain ⟨hf,hg,he⟩ := mem_twins.mp hs
-  obtain ⟨h₁,h₂,e⟩ := mem_twins.mp hf
-  obtain ⟨h₃,h₄,e'⟩ := mem_twins.mp hg
-  obtain ⟨hu,hc⟩ := Prod.mk.inj he
-  refine ⟨(mem_links.mp h₁).1,(mem_links.mp h₁).2.1,(mem_links.mp h₂).2.1,
-    (mem_links.mp h₄).2.1,(mem_links.mp h₁).2.2,?_,?_⟩
-  · unfold c origin v
-    rw [e]
-    exact (mem_links.mp h₂).2.2
-  · have hh : c s + 2*t s - 2*u s = s.2.1.1 - 2*s.2.1.2 := by
-      unfold c origin v t u
-      rw [e, hc, hu, e']
-      ring
-    rw [hh]
-    exact (mem_links.mp h₃).2.2
-
-lemma square_ext {s r : Square} (hs : s ∈ squares P Z) (hr : r ∈ squares P Z)
-    (ha : origin s = origin r) (hu : u s = u r) (hv : v s = v r) (ht : t s = t r) :
-    s = r := by
-  obtain ⟨hf,hg,he⟩ := mem_twins.mp hs
-  obtain ⟨hf',hg',he'⟩ := mem_twins.mp hr
-  have e := (mem_twins.mp hf).2.2
-  have e' := (mem_twins.mp hf').2.2
-  have b := (mem_twins.mp hg).2.2
-  have b' := (mem_twins.mp hg').2.2
-  obtain ⟨h₁,h₂⟩ := Prod.mk.inj he
-  obtain ⟨h₃,h₄⟩ := Prod.mk.inj he'
-  unfold origin at ha
-  unfold u at hu
-  unfold v at hv
-  unfold t at ht
-  have h : s.1.2.1 = r.1.2.1 := e.symm.trans (ha.trans e')
-  have a : s.2.2.1 = r.2.2.1 := by linarith
-  exact Prod.ext (Prod.ext (Prod.ext ha hu) (Prod.ext h hv))
-    (Prod.ext (Prod.ext (b.trans (a.trans b'.symm)) (h₁.symm.trans (hu.trans h₃)))
-      (Prod.ext a ht))
-
-/-- Test the first new shift before forming the second pair of twins. -/
-def selected (P Z : Line) (m : ℕ) :=
-  (fans P Z).filter fun f => f.2.2 - f.1.2 ∈ popular P m
-
-def kept (P Z : Line) (m : ℕ) := twins (selected P Z m) tag
-
-lemma kept_sub (P Z : Line) (m : ℕ) : kept P Z m ⊆ squares P Z := by
-  intro s hs
-  obtain ⟨hf,hg,he⟩ := mem_twins.mp hs
-  exact mem_twins.mpr ⟨(mem_filter.mp hf).1,(mem_filter.mp hg).1,he⟩
-
-lemma selected_lower (hp : 0 < P.card) (hk : 1 ≤ k) :
-    (links P (popular P k)).card^2 ≤
-      2*P.card * (selected P (popular P k) (2*k^2)).card := by
-  let Z := popular P k
-  let m := 2*k^2
-  let B := (fans P Z).filter fun f => f.2.2 - f.1.2 ∉ popular P m
-  have hb : m * B.card ≤ (Z ×ˢ Z).card * P.card := by
-    let sh (f : Fan) := (f.1.2,f.2.2)
-    have hm : ∀ f ∈ B, sh f ∈ Z ×ˢ Z := by
-      intro f hf
-      obtain ⟨h₁,h₂,_⟩ := mem_twins.mp (mem_filter.mp hf).1
-      exact mem_product.mpr ⟨(mem_links.mp h₁).2.1,(mem_links.mp h₂).2.1⟩
-    rw [card_eq_sum_card_fiberwise (f := sh) hm, mul_sum, ← smul_eq_mul, ← sum_const]
-    apply sum_le_sum
-    rintro ⟨i,j⟩ _
-    by_cases h : j-i ∈ popular P m
-    · have e : (B.filter fun f => sh f = (i,j)) = ∅ := by
-        apply eq_empty_iff_forall_notMem.mpr
-        intro f hf
-        obtain ⟨hf',he⟩ := mem_filter.mp hf
-        obtain ⟨h₁,h₂⟩ := Prod.mk.inj he
-        exact (mem_filter.mp hf').2 (by rw [h₁,h₂]; exact h)
-      rw [e,card_empty,mul_zero]
-      exact Nat.zero_le _
-    · refine le_trans (Nat.mul_le_mul_left m ?_)
-        (le_of_not_ge fun he => h ((mem_pop hp).mpr he))
-      apply card_le_card_of_injOn (fun f => f.1.1 - 2*i)
-      · intro f hf
-        obtain ⟨hf',he⟩ := mem_filter.mp hf
-        obtain ⟨h₁,h₂⟩ := Prod.mk.inj he
-        obtain ⟨ha,hb,e⟩ := mem_twins.mp (mem_filter.mp hf').1
-        have eq : f.1.1 - 2*i - 2*(j-i) = f.2.1 - 2*f.2.2 := by linarith
-        apply mem_starts.mpr
-        rw [eq,← h₁]
-        exact ⟨(mem_links.mp ha).2.2,(mem_links.mp hb).2.2⟩
-      · intro f hf g hg he
-        obtain ⟨a,b⟩ := Prod.mk.inj ((mem_filter.mp hf).2.trans (mem_filter.mp hg).2.symm)
-        have e := (mem_twins.mp (mem_filter.mp (mem_filter.mp hf).1).1).2.2
-        have e' := (mem_twins.mp (mem_filter.mp (mem_filter.mp hg).1).1).2.2
-        exact Prod.ext (Prod.ext (by linarith) a) (Prod.ext (by linarith) b)
-  rw [card_product] at hb
-  have ht : (links P Z).card^2 ≤ P.card * (fans P Z).card :=
-    twins_bound _ _ _ fun _ h => (mem_links.mp h).1
-  have he : (selected P Z m).card + B.card = (fans P Z).card :=
-    card_filter_add_card_filter_not _
-  have h₁ : 2 * P.card * B.card ≤ (links P Z).card^2 := by
-    apply Nat.le_of_mul_le_mul_left _ (show 0 < k^2 by positivity)
-    calc
-      _ = m * B.card * P.card := by unfold m; ring
-      _ ≤ Z.card * Z.card * P.card * P.card := Nat.mul_le_mul_right _ hb
-      _ = (P.card * Z.card)^2 := by ring
-      _ ≤ (k * (links P Z).card)^2 := Nat.pow_le_pow_left (links_lower P k) _
-      _ = _ := by rw [mul_pow]
-  rw [← he] at ht
-  change (links P Z).card^2 ≤ 2*P.card*(selected P Z m).card
-  nlinarith only [ht,h₁]
-
-lemma square_lower (hp : 0 < P.card) (hk : 1 ≤ k) :
-    (links P (popular P k)).card * (popular P k).card^2 ≤
-      4*k^3 * (kept P (popular P k) (2*k^2)).card := by
-  let Z := popular P k
-  let m := 2*k^2
-  have hz : 0 < Z.card := pop_pos hp hk
-  have ht : (selected P Z m).card^2 ≤ (Z.card*P.card) * (kept P Z m).card := by
-    rw [← card_product]
-    apply twins_bound
-    intro f hf
-    obtain ⟨h,h',_⟩ := mem_twins.mp (mem_filter.mp hf).1
-    exact mem_product.mpr ⟨(mem_links.mp h).2.1,(mem_links.mp h').2.2⟩
-  let L := (links P Z).card
-  change L * Z.card^2 ≤ 4*k^3 * (kept P Z m).card
-  apply Nat.le_of_mul_le_mul_left _ (show 0 < P.card^3 * Z.card by positivity)
-  calc
-    _ = (P.card*Z.card)^3 * L := by ring
-    _ ≤ (k * L)^3 * L := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (links_lower P k) _)
-    _ = k^3 * (L^2)^2 := by ring
-    _ ≤ k^3 * (2*P.card*(selected P Z m).card)^2 :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (selected_lower hp hk) _)
-    _ = k^3 * ((2*P.card)^2 * (selected P Z m).card^2) := by rw [mul_pow]
-    _ ≤ k^3 * ((2*P.card)^2 * ((Z.card*P.card) * (kept P Z m).card)) :=
-      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ ht)
-    _ = _ := by ring
+/-- With the parameters fixed, a rare shift admits few starting points. -/
+lemma rare_count {I J : Type} [DecidableEq J] {T : Finset I} {B : Finset J}
+    (hp : 0 < P.card) (key : I → J) (start shift : I → ℝ)
+    (hm : ∀ p ∈ T, key p ∈ B)
+    (hs : ∀ p ∈ T, start p ∈ A ∧ start p ∈ P ∧ start p - 2*shift p ∈ P)
+    (hf : ∀ p ∈ T, ∀ t ∈ T, key p = key t → shift p = shift t ∧ (start p = start t → p = t)) :
+    k * (T.filter fun p => shift p ∉ localPop P A k).card ≤ B.card * P.card := by
+  let C := T.filter fun p => shift p ∉ localPop P A k
+  refine sum_upper key (fun _ h => hm _ (mem_filter.mp h).1) ?_
+  intro b _
+  by_cases h : (C.filter fun p => key p = b).Nonempty
+  · obtain ⟨p,hp'⟩ := h
+    obtain ⟨h₁,rfl⟩ := mem_filter.mp hp'
+    obtain ⟨h₂,h₃⟩ := mem_filter.mp h₁
+    let U := (starts P (shift p)).filter fun a => a ∈ A
+    have hu : k*U.card ≤ P.card := by
+      by_contra! he
+      exact h₃ (mem_filter.mpr ⟨(mem_pop hp).mpr
+        (he.le.trans (Nat.mul_le_mul_left k (card_le_card (filter_subset _ _)))),he.le⟩)
+    refine (Nat.mul_le_mul_left k ?_).trans hu
+    apply card_le_card_of_injOn start
+    · intro t ht
+      obtain ⟨ht,he⟩ := mem_filter.mp ht
+      have h := (mem_filter.mp ht).1
+      obtain ⟨ha,hb,hc⟩ := hs t h
+      rw [(hf _ h _ h₂ he).1] at hc
+      exact mem_filter.mpr ⟨mem_starts.mpr ⟨hb,hc⟩,ha⟩
+    · intro t ht u hu
+      obtain ⟨ha,hb⟩ := mem_filter.mp ht
+      obtain ⟨hc,hd⟩ := mem_filter.mp hu
+      exact (hf t (mem_filter.mp ha).1 u (mem_filter.mp hc).1 (hb.trans hd.symm)).2
+  change k * (C.filter fun p => key p = b).card ≤ _
+  simp [not_nonempty_iff_eq_empty.mp h]
 
 end
 end KatzTao.Mid

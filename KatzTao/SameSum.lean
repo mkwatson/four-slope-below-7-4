@@ -6,13 +6,9 @@ public import KatzTao.Symmetric
 has two descriptions by pairs of controlled readings. -/
 @[expose] public section
 namespace KatzTao.Mid
-open Finset Splice Walk
+open Finset
 noncomputable section
 
-abbrev Pairs := Finset Box
-def sumOf (e : Point) := e.1 + e.2
-def twice (e : Point) := e.1 + 2*e.2
-def delta (e : Point) := e.1 - e.2
 def joint (p : Box) := (delta p.1 + p.2.2,p.2.2)
 def plus (p : Box) := delta p.1 + p.2.2
 def minus (p : Box) := delta p.1 - p.2.2
@@ -60,12 +56,13 @@ lemma joint_links (h : ValidPairs E R) :
     mem_image.mpr ⟨_,(mem_twins.mp (h hp)).2.1,rfl⟩,mem_union_right _ ?_⟩
   exact mem_image.mpr ⟨p,hp,by simp only [joint,minus]; ring⟩
 
-def heavy (R : Pairs) (f : Box → Point) (D : ℕ) :=
+def heavy {α β : Type} [DecidableEq β] (R : Finset α) (f : α → β) (D : ℕ) :=
   R.filter fun p => D < (R.filter fun r => f r = f p).card
 
-lemma thin_bound (R : Pairs) (f : Box → Point) (D : ℕ) (A : Plane)
-    (ha : ∀ p ∈ R, f p ∈ A) (hm : A.card ≤ M^2) :
-    (R \ heavy R f D).card ≤ D*M^2 := by
+lemma thin_bound {α β : Type} [DecidableEq α] [DecidableEq β] {n : ℕ}
+    (R : Finset α) (f : α → β) (D : ℕ) (A : Finset β)
+    (ha : ∀ p ∈ R, f p ∈ A) (hm : A.card ≤ n) :
+    (R \ heavy R f D).card ≤ D*n := by
   refine le_trans (card_le_mul_card_image_of_maps_to (f := f) (t := A)
     (fun p hp => ha _ (mem_sdiff.mp hp).1) D ?_) (Nat.mul_le_mul_left D hm)
   intro x _

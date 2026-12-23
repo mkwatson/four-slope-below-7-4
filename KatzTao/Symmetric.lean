@@ -1,12 +1,12 @@
 module
 
-public import KatzTao.Growth
+public import KatzTao.Midpoint
 
 /-! Remove low-degree vertices using both orientations of each
 midpoint. Only the original orientation counts towards the objective. -/
 @[expose] public section
 namespace KatzTao.Mid
-open Finset Splice
+open Finset
 noncomputable section
 
 variable {P Y : Line} {F : Plane} {W H q : ℕ}
@@ -93,30 +93,27 @@ lemma reduce (hs : F ⊆ links P Y) (hc : Cap F H) (hy : 2*Y.card ≤ W)
     omega
   · exact fun d => (card_le_card (filter_subset_filter _ (filter_subset _ _))).trans (hc d)
 
-theorem symmetric_bound (hs : F ⊆ links P Y) (hc : Cap F H) (hy : 2*Y.card ≤ W)
-    (hf : 0 < F.card) :
-    ∃ K : ℕ, K * F.card ≤ 64 * P.card * W ∧
-      W^7 ≤ K^1064 * P.card^2 * (2*H)^5 := by
+lemma high_degree {M : ℕ} {E : Plane} (h : Graph E M)
+    (hs : F ⊆ links P (E.image Prod.snd)) (hc : Cap F H) (hf : 0 < F.card) :
+    ∃ (A : Line) (G : Plane) (q : ℕ), A ⊆ P ∧ 0 < q ∧
+      64*q * F.card ≤ 256 * P.card * (2*M) ∧
+      System A (E.image Prod.snd ∪ (E.image Prod.snd).image Neg.neg) G (2*M) q (2*H) := by
+  let W := 2*M
   let q := P.card * W / F.card + 1
   have hq : P.card * W < q * F.card :=
     (Nat.div_lt_iff_lt_mul hf).mp (Nat.lt_succ_self _)
   have hb : F.card ≤ P.card * W := by
-    have h := card_le_card (hs.trans (filter_subset _ _))
-    rw [card_product] at h
-    exact h.trans (Nat.mul_le_mul_left _ (by omega))
-  obtain ⟨A,ha,g⟩ := reduce hs hc hy hq
-  refine ⟨32*q,?_,?_⟩
-  · have h₁ : q*F.card ≤ P.card*W + P.card*W := by
-      unfold q
-      rw [add_mul,one_mul]
-      exact Nat.add_le_add (Nat.div_mul_le_self _ _) hb
-    calc
-      _ = 32 * (q*F.card) := mul_assoc ..
-      _ ≤ 32 * (P.card*W+P.card*W) := Nat.mul_le_mul_left 32 h₁
-      _ = _ := by ring
-  · have hK : 0 < 2*q := Nat.mul_pos (by decide) (Nat.succ_pos _)
-    exact (midpoint_bound g hK (show 16*(2*q) ≤ 32*q by omega)).trans
-      (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (card_le_card ha) _)))
+    have hu := card_le_card (hs.trans (filter_subset _ _))
+    rw [card_product] at hu
+    exact hu.trans (Nat.mul_le_mul_left _ (h.y.trans (by unfold W; omega)))
+  obtain ⟨A,ha,g⟩ := reduce hs hc (Nat.mul_le_mul_left 2 h.y) hq
+  refine ⟨A,_,2*q,ha,Nat.mul_pos (by decide) (Nat.succ_pos _),?_,g⟩
+  have h₁ : q*F.card ≤ P.card*W + P.card*W := by
+    unfold q
+    rw [add_mul,one_mul]
+    exact Nat.add_le_add (Nat.div_mul_le_self _ _) hb
+  change 64*(2*q)*F.card ≤ 256*P.card*W
+  nlinarith only [h₁]
 
 end
 end KatzTao.Mid

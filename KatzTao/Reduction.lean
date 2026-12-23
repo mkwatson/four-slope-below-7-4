@@ -7,7 +7,7 @@ first point. The two endpoint estimates then give a bound with a
 constant independent of the input. -/
 @[expose] public section
 namespace KatzTao.Mid
-open Finset Splice Walk
+open Finset
 noncomputable section
 
 variable {E : Plane} {M : ℕ}
@@ -22,18 +22,8 @@ lemma select_pairs (g : Graph E M) (hm : 0 < M) (hl : M ≤ E.card) :
   let H := n+1
   let S (e : Point) := E.filter fun f => sumOf f = sumOf e
   let A := E.filter fun e => H ≤ (S e).card
-  have lo : (E \ A).card ≤ n*M := by
-    refine le_trans (card_le_mul_card_image_of_maps_to (f := sumOf) (t := E.image sumOf)
-      (fun e he => mem_image_of_mem _ (mem_sdiff.mp he).1) n ?_) (Nat.mul_le_mul_left _ g.s)
-    intro s _
-    by_cases h : ((E \ A).filter fun e => sumOf e = s).Nonempty
-    · obtain ⟨e,he⟩ := h
-      obtain ⟨hx,rfl⟩ := mem_filter.mp he
-      obtain ⟨he',hn⟩ := mem_sdiff.mp hx
-      have ht : (S e).card ≤ n := le_of_not_gt (fun h => hn (mem_filter.mpr ⟨he',h⟩))
-      exact (card_le_card (filter_subset_filter _ sdiff_subset)).trans ht
-    · rw [not_nonempty_iff_eq_empty.mp h,card_empty]
-      exact Nat.zero_le _
+  have lo : (E \ A).card ≤ n*M :=
+    thin_bound E sumOf n (E.image sumOf) (fun _ he => mem_image_of_mem _ he) g.s
   have hA : A ⊆ E := filter_subset _ _
   have hn : n * (2*M) ≤ E.card := Nat.div_mul_le_self _ _
   have high : E.card ≤ 2*A.card := by
@@ -81,11 +71,12 @@ lemma select_pairs (g : Graph E M) (hm : 0 < M) (hl : M ≤ E.card) :
   · unfold H
     nlinarith only [hn,hl]
 
-/-- K captures the cost of passing to a subgraph with high minimum
-degree. The first inequality bounds this cost and the second uses it. -/
-theorem reduction (g : Graph E M) (hm : 0 < M) (hl : M ≤ E.card) :
-    ∃ K : ℕ, K * E.card^4 ≤ 32768 * M^7 ∧
-      M^2 ≤ 1048576 * K^1064 * E.card := by
+/-- The entire reduction from a graph to an oriented midpoint system. -/
+theorem setup (g : Graph E M) (hm : 0 < M) (hl : M ≤ E.card) :
+    ∃ (A : Line) (G : Plane) (q B : ℕ), 0 < q ∧
+      System A (E.image Prod.snd ∪ (E.image Prod.snd).image Neg.neg) G (2*M) q B ∧
+      A.card * E.card^2 ≤ 32*M^5 ∧ B*M ≤ 4*E.card ∧
+      64*q * E.card^4 ≤ 131072 * M^7 := by
   obtain ⟨R,H,h,hcap,hlow,hhigh⟩ := select_pairs g hm hl
   obtain ⟨U,hu,hu',hp⟩ := simultaneous g h hm
   let P := U.image plus ∪ U.image minus
@@ -108,29 +99,18 @@ theorem reduction (g : Graph E M) (hm : 0 < M) (hl : M ≤ E.card) :
     by_contra! h
     rw [Nat.eq_zero_of_le_zero h,mul_zero] at h₁
     exact (not_lt_of_ge h₁) (by positivity)
-  obtain ⟨K,hK,hw⟩ := symmetric_bound (joint_links hv) hc (Nat.mul_le_mul_left 2 g.y) hf
-  change K * F.card ≤ 64*P.card*(2*M) at hK
-  refine ⟨K,?_,?_⟩
-  · calc
+  obtain ⟨A,G,q,ha,hq,hK,sys⟩ := high_degree g (joint_links hv) hc hf
+  let K := 64*q
+  refine ⟨A,G,q,2*H,hq,sys,(Nat.mul_le_mul_right _ (card_le_card ha)).trans h₂,hhigh,?_⟩
+  calc
       _ = K * E.card^2 * E.card^2 := by ring
       _ ≤ K * (8*M*F.card) * E.card^2 :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_left K h₁)
       _ = 8*M*(K*F.card)*E.card^2 := by ac_rfl
-      _ ≤ 8*M*(64*P.card*(2*M))*E.card^2 :=
+      _ ≤ 8*M*(256*P.card*(2*M))*E.card^2 :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hK)
-      _ = 1024*M^2*(P.card*E.card^2) := by ring
-      _ ≤ 1024*M^2*(32*M^5) := Nat.mul_le_mul_left _ h₂
-      _ = _ := by ring
-  · have h₃ : M^7 ≤ K^1064 * P.card^2 * (2*H)^5 :=
-      (Nat.pow_le_pow_left (by omega : M ≤ 2*M) _).trans hw
-    apply Nat.le_of_mul_le_mul_left _ (show 0 < M^10*E.card^4 by positivity)
-    calc
-      _ = (M^5*E.card^4)*M^7 := by ring
-      _ ≤ (M^5*E.card^4)*(K^1064 * P.card^2 * (2*H)^5) := Nat.mul_le_mul_left _ h₃
-      _ = K^1064 * (P.card * E.card^2)^2 * (2*H*M)^5 := by ring
-      _ ≤ K^1064 * (32*M^5)^2 * (4*E.card)^5 :=
-        Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h₂ _))
-          (Nat.pow_le_pow_left hhigh _)
+      _ = 4096*M^2*(P.card*E.card^2) := by ring
+      _ ≤ 4096*M^2*(32*M^5) := Nat.mul_le_mul_left _ h₂
       _ = _ := by ring
 
 end
