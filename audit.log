@@ -1,0 +1,98 @@
+EXIT=0
+✔ [1631/1658] Built KatzTao.Direction (2.1s)
+✔ [1632/1658] Built KatzTao.Core (2.6s)
+✔ [1633/1658] Built KatzTao.Menu (2.9s)
+✔ [1634/1658] Built KatzTao.Rows (2.0s)
+✔ [1635/1658] Built KatzTao.Labels (1.9s)
+✔ [1636/1658] Built KatzTao.Adaptive (1.8s)
+✔ [1637/1658] Built KatzTao.Blocks (1.0s)
+✔ [1638/1658] Built KatzTao.Tracks (2.0s)
+✔ [1639/1658] Built KatzTao.Alternative (3.5s)
+✔ [1640/1658] Built KatzTao.Decoder (1.9s)
+✔ [1641/1658] Built KatzTao.Mass (2.8s)
+✔ [1642/1658] Built KatzTao.Projection (1.8s)
+✔ [1643/1658] Built KatzTao.Splice (2.3s)
+✔ [1644/1658] Built KatzTao.Padding (4.4s)
+✔ [1645/1658] Built KatzTao.Translate (2.3s)
+✔ [1646/1658] Built KatzTao.Popular (2.8s)
+✔ [1647/1658] Built KatzTao.Exponent (1.0s)
+✔ [1648/1658] Built KatzTao.Midpoint (2.2s)
+✔ [1649/1658] Built KatzTao.Restricted (2.3s)
+✔ [1650/1658] Built KatzTao.Growth (2.4s)
+✔ [1651/1658] Built KatzTao.Local (2.7s)
+✔ [1652/1658] Built KatzTao.Symmetric (2.0s)
+✔ [1653/1658] Built KatzTao.SameSum (2.6s)
+✔ [1654/1658] Built KatzTao.Internal (2.7s)
+✔ [1655/1658] Built KatzTao.Reduction (2.3s)
+✔ [1656/1658] Built KatzTao.Power (2.0s)
+ℹ [1657/1658] Built KatzTao (2.2s)
+info: KatzTao.lean:9:0: 'KatzTao.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:10:0: 'KatzTao.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:11:0: 'KatzTao.menu' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:12:0: 'KatzTao.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:13:0: 'KatzTao.Walk.state_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:14:0: 'KatzTao.Walk.exists_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:15:0: 'KatzTao.Walk.link' depends on axioms: [propext]
+info: KatzTao.lean:16:0: 'KatzTao.Walk.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:17:0: 'KatzTao.Walk.options_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:18:0: 'KatzTao.Walk.block_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:19:0: 'KatzTao.Walk.track_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:20:0: 'KatzTao.Walk.common_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:21:0: 'KatzTao.Walk.lift_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:22:0: 'KatzTao.Walk.thin_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:23:0: 'KatzTao.Walk.alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:24:0: 'KatzTao.Walk.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:25:0: 'KatzTao.Walk.stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:26:0: 'KatzTao.Walk.decode_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:27:0: 'KatzTao.Walk.cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:28:0: 'KatzTao.Walk.success' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:29:0: 'KatzTao.Walk.record_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:30:0: 'KatzTao.Rows.only_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:31:0: 'KatzTao.Rows.sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:32:0: 'KatzTao.Rows.row_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:33:0: 'KatzTao.Rows.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:34:0: 'KatzTao.Walk.transversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:35:0: 'KatzTao.Walk.projection_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:36:0: 'KatzTao.Walk.two_joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:37:0: 'KatzTao.Walk.sparse_two_joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:39:0: 'KatzTao.Splice.boxes_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:40:0: 'KatzTao.Splice.record_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:41:0: 'KatzTao.Splice.spliced_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:42:0: 'KatzTao.Splice.fan_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:43:0: 'KatzTao.Splice.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:44:0: 'KatzTao.Splice.short_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:45:0: 'KatzTao.Splice.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:46:0: 'KatzTao.Splice.real_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:47:0: 'KatzTao.Walk.core_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:48:0: 'KatzTao.Walk.conditional_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:49:0: 'KatzTao.Splice.quiet_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:50:0: 'KatzTao.Splice.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:51:0: 'KatzTao.Splice.restricted_174' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:52:0: 'KatzTao.Splice.projection_174' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:53:0: 'KatzTao.Padding.enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:54:0: 'KatzTao.Splice.active_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:55:0: 'KatzTao.Local.pool_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:56:0: 'KatzTao.Local.ordered_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:57:0: 'KatzTao.Local.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:58:0: 'KatzTao.Local.internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:59:0: 'KatzTao.Local.alternative_174' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:61:0: 'KatzTao.Mid.square_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:62:0: 'KatzTao.Mid.rare_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:63:0: 'KatzTao.Mid.good_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:64:0: 'KatzTao.Mid.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:65:0: 'KatzTao.Mid.midpoint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:66:0: 'KatzTao.Mid.symmetric_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:67:0: 'KatzTao.Mid.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:68:0: 'KatzTao.Mid.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:69:0: 'KatzTao.Mid.product_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:70:0: 'KatzTao.Mid.remove_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:71:0: 'KatzTao.Mid.graph_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:72:0: 'KatzTao.Mid.four_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KatzTao.lean:73:0: 'KatzTao.Mid.strict_gain' does not depend on any axioms
+info: KatzTao.lean:75:0: KatzTao.Mid.four_slope (E : Finset (ℝ × ℝ)) :
+  (Finset.image (fun p => p.1 - p.2) E).card ^ 4255 ≤
+    max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)
+        (max (Finset.image (fun p => p.1 + p.2) E).card (Finset.image (fun p => p.1 + 2 * p.2) E).card) ^
+      7446
+info: KatzTao.lean:76:0: KatzTao.Mid.strict_gain : 4 * 7446 + 1 = 7 * 4255
+Build completed successfully (1658 jobs).
