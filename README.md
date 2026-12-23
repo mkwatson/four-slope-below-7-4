@@ -12,6 +12,25 @@ This improves the exponent 7/4 of Katz and Tao ([KT1999](https://doi.org/10.4310
 
 **Credit and status.** The label d + y′ from a same-sum partner appears in [Bronder's four-slope manuscript](https://github.com/Aargau/katz-tao-four-slope), Section 4. This work was produced with AI assistance (OpenAI Codex with GPT-6.3 Astra, and Anthropic Claude) under Mark Watson's direction and is machine-checked in Lean. It has not been peer reviewed. We searched arXiv and the table's pull requests and found no earlier upper bound below 7/4, but we make no priority claim beyond that.
 
+## A six-slope family
+
+Let $E\subseteq V\times V$ be a finite set in a real vector space, and let $b,s$ be nonzero reals. Write $L$ for the number of values of $x-y$ on $E$. If each of the forms
+
+$$
+x,\quad y,\quad (1-b)x-y,\quad (1+b)x-y,\quad bx+sy,\quad bx-sy
+$$
+
+takes at most $M$ values, then
+
+$$
+L^{184183}\le M^{322306},\qquad
+\frac{322306}{184183}=\frac74-\frac{57}{736732}.
+$$
+
+The constant is one. This improves the exponent $7/4$ of Katz and Tao’s Theorem 3.3 for these fixed slopes. For $b=3,s=5$ the six slopes are $0,\infty,1/2,-1/4,5/3,-5/3$ in the convention of that theorem. For $b=1$, one form duplicates $y$ up to sign and five slopes suffice. [Katz and Tao, Theorem 3.3](https://arxiv.org/pdf/math/0102135#page=4)
+
+The vector-space theorem is `KatzTao.Mid.six_vector`. The same file gives the scalar theorem `six_slope`, the five-slope specialization, and the fixed examples. [Lean statements](KatzTao/Slopes.lean)
+
 ## Build
 
 ```sh
