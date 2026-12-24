@@ -1,0 +1,89 @@
+version: "v0.4"
+project:
+  name: "The four-slope sum-difference problem"
+  description: >-
+    For a finite set in the real plane, let X, Y, S, T and D count the
+    distinct values of x, y, x+y, x+2y and x-y. We prove
+    D^2553 ≤ X^1298 Y^1255 S^1271 T^642 ≤ max(X,Y,S,T)^4466.
+    This gives the upper bound 4466/2553 for the constant in entry 3c.
+  authors: ["Mark Watson"]
+  responsible_maintainers: ["Mark Watson"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [11B30, 52C10]
+sources:
+  - title: "The four-slope sum-difference problem"
+    authors: ["Mark Watson"]
+    id: "https://doi.org/10.5281/zenodo.25592086"
+    type: preprint
+    relationship: formalizes
+    location: "PAPER2.pdf, Theorem 1"
+    note: "The companion manuscript in the repository is titled A doubled collision for the four-slope problem."
+  - title: "4-slope Kakeya-type sum-difference constant"
+    authors: ["Terence Tao"]
+    id: "https://teorth.github.io/optimizationproblems/constants/3c.html"
+    type: web post
+    relationship: background
+    location: "Entry 3c, definition and upper bounds"
+    note: "Source of the graph formulation and the comparison with 5152/2945."
+  - title: "Bounds on arithmetic projections, and applications to the Kakeya conjecture"
+    authors: ["Nets Hawk Katz", "Terence Tao"]
+    id: "https://doi.org/10.4310/MRL.1999.v6.n6.a3"
+    type: article
+    relationship: background
+    note: "The earlier four-slope upper bound is 7/4."
+  - title: "The four-slope sum-difference problem"
+    authors: ["Mark Watson"]
+    id: "https://github.com/mkwatson/four-slope-below-7-4/tree/03bf0ba30149f7df71106b235cd922e95fca4b4e"
+    type: preprint
+    relationship: background
+    note: >-
+      The earlier bounds 7446/4255, 2140/1223, 1489/851, 5250/3001 and
+      5152/2945 remain in Short, Mid, Flow, Ordered and Triangle respectively.
+      The new argument counts both outputs of a conditional copy.
+  - title: "The Four-Slope Katz–Tao Sum–Difference Exponent: Finite-Support Non-Attainment, Combinatorial-Entropic Reductions, and Linear-Rank Obstructions"
+    authors: ["Justin Bronder"]
+    id: "https://github.com/Aargau/katz-tao-four-slope/blob/main/paper/katz_tao_four_slope.tex"
+    type: preprint
+    relationship: background
+    location: "Section 4"
+    note: "The label x-y+y' for an equal-sum partner appears here."
+related_formalizations:
+  - id: "https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125/tree/f1fde600a40895638dd1fa5d4051adcf8f8f33b1"
+    relationship: adapts
+    note: "Finite entropy and sampling code in KatzTao/Record retains the C3bRecord MIT license."
+status:
+  scope: >-
+    The two statements cover the cardinality inequalities and the upper
+    bound in Theorem 1. The finite correction and entropy inequality are
+    outside the comparison. Challenge contains two intentional placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Prepared the comparison modules and checked the proofs with Lean and Mathlib."
+  notes: "Mark Watson directed the AI-assisted research and formalization."
+fidelity:
+  divergences: >-
+    C3c is the infimum of the admissible real exponents in Tao's graph
+    formulation. The coordinate images of G lie in A and B. Conversely,
+    taking A and B to be those images recovers the planar formulation.
+    The proof includes empty graphs and graphs with maximum projection size one.
+review:
+  status: self-assessed
+  notes: "The solution was checked with Lean and leanchecker. No peer review."
+alignment:
+  namespace: FourSlope
+  statements:
+    - source: "PAPER2.pdf, Theorem 1, cardinality inequalities"
+      lean: FourSlope.four_slope
+      module: Solution
+      status: proved
+    - source: "PAPER2.pdf, Theorem 1, upper bound for entry 3c"
+      lean: FourSlope.c3c_upper_bound
+      module: Solution
+      status: proved
