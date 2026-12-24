@@ -17,6 +17,7 @@ noncomputable section
 
 variable {I J : Type} [DecidableEq J]
 
+/-- Ordered pairs of elements with equal keys. -/
 def twins (F : Finset I) (k : I → J) :=
   (F ×ˢ F).filter fun p => k p.1 = k p.2
 
@@ -36,50 +37,68 @@ theorem twins_bound (F : Finset I) (k : I → J) (U : Finset J)
     rw [sq, ← card_product]
     congr 1
     ext p
-    simp only [mem_filter,mem_twins, A, mem_product]
+    simp only [mem_filter, mem_twins, A, mem_product]
     grind
   rw [hsum, card_eq_sum_card_fiberwise (f := k) h]
   have hc := sum_mul_sq_le_sq_mul_sq U (fun _ => 1) fun j => (A j).card
   simpa only [one_mul, one_pow, sum_const, smul_eq_mul, mul_one] using hc
 
+/-- A point in the real plane. -/
 abbrev Point := ℝ × ℝ
+
+/-- An ordered pair of points. -/
 abbrev Box := Point × Point
+
+/-- A finite subset of the real line. -/
 abbrev Line := Finset ℝ
+
+/-- A finite set of points in the plane. -/
 abbrev Plane := Finset Point
 
+/-- A finite family of ordered pairs of points. -/
 abbrev Pairs := Finset Box
+
+/-- The sum projection. -/
 def sumOf (e : Point) := e.1 + e.2
-def twice (e : Point) := e.1 + 2*e.2
+
+/-- The projection sending `(x, y)` to `x + 2y`. -/
+def twice (e : Point) := e.1 + 2 * e.2
+
+/-- Difference of the two coordinates. -/
 def delta (e : Point) := e.1 - e.2
 
+/-- Projection bounds and difference injectivity for the graph. -/
 structure Graph (E : Plane) (M : ℕ) : Prop where
   diff : Set.InjOn (fun e : Point => e.1 - e.2) E
   x : (E.image Prod.fst).card ≤ M
   y : (E.image Prod.snd).card ≤ M
   s : (E.image (fun e => e.1 + e.2)).card ≤ M
-  t : (E.image (fun e => e.1 + 2*e.2)).card ≤ M
+  t : (E.image (fun e => e.1 + 2 * e.2)).card ≤ M
 
+/-- Set of differences realized by the graph. -/
 def diffs (E : Plane) := E.image fun e => e.1 - e.2
 
+/-- Largest cardinality among the specified projections. -/
 def scale (E : Plane) :=
   max (max (E.image Prod.fst).card (E.image Prod.snd).card)
-    (max (E.image fun e => e.1 + e.2).card (E.image fun e => e.1 + 2*e.2).card)
+    (max (E.image fun e => e.1 + e.2).card (E.image fun e => e.1 + 2 * e.2).card)
 
 theorem transversal (E : Plane) :
     ∃ F ⊆ E, Graph F (scale E) ∧ F.card = (diffs E).card := by
   let d (e : ℝ × ℝ) := e.1 - e.2
   have h : Set.SurjOn d (E : Set (ℝ × ℝ)) (diffs E) := by
     intro t ht
-    obtain ⟨e,he,rfl⟩ := mem_image.mp ht
-    exact ⟨e,he,rfl⟩
-  obtain ⟨F,hs,hi,he⟩ := exists_subset_injOn_image_eq_of_surjOn _ _ h
+    obtain ⟨e, he, rfl⟩ := mem_image.mp ht
+    exact ⟨e, he, rfl⟩
+  obtain ⟨F, hs, hi, he⟩ := exists_subset_injOn_image_eq_of_surjOn _ _ h
   have hs' : F ⊆ E := hs
   have hm (f : ℝ × ℝ → ℝ) := card_le_card (image_mono f hs')
-  refine ⟨F,hs',⟨hi,?_,?_,?_,?_⟩, (card_image_of_injOn hi).symm.trans (congrArg card he)⟩
+  refine ⟨F, hs', ⟨hi, ?_, ?_, ?_, ?_⟩, (card_image_of_injOn hi).symm.trans (congrArg card he)⟩
   · exact (hm _).trans ((le_max_left _ _).trans (le_max_left _ _))
   · exact (hm _).trans ((le_max_right _ _).trans (le_max_left _ _))
   · exact (hm _).trans ((le_max_left _ _).trans (le_max_right _ _))
   · exact (hm _).trans ((le_max_right _ _).trans (le_max_right _ _))
 
 end
+
 end KatzTao.Mid

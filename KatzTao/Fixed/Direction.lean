@@ -22,15 +22,21 @@ variable {I J : Type} [Fintype I] [Fintype J]
 
 /-- Allowed homogeneous part of a scalar observation. -/
 structure Read (I : Type) where
+  /-- First coordinate index. -/
   i : I
+  /-- Second coordinate index. -/
   j : I
+  /-- Coefficient of the first coordinate. -/
   a : ℤ
+  /-- Coefficient of the second coordinate. -/
   b : ℤ
   ha : a = 0 ∨ ¬ (3 : ℤ) ∣ a
   hb : b = 0 ∨ ¬ (3 : ℤ) ∣ b
 
+/-- Evaluate the two-coordinate linear form. -/
 def Read.eval (q : Read I) (x : I → ℤ) : ℤ := q.a * x q.i + q.b * x q.j
 
+/-- Evaluate the indexed collection of linear forms. -/
 def readings (q : J → Read I) : (I → ℤ) →ₗ[ℤ] (J → ℤ) where
   toFun x j := (q j).eval x
   map_add' x y := by funext j; simp [Read.eval]; ring
@@ -47,7 +53,7 @@ private theorem primitive (L : (I → ℤ) →ₗ[ℤ] (J → ℤ))
   obtain ⟨i, hi⟩ : ∃ i, x i ≠ y i := Function.ne_iff.mp hne
   let P (n : ℕ) := ∃ z : I → ℤ, L z = 0 ∧ ∃ k, z k ≠ 0 ∧ (z k).natAbs = n
   have hp : ∃ n, P n :=
-    ⟨_, x-y, by rw [map_sub, he, sub_self], i, sub_ne_zero.mpr hi, rfl⟩
+    ⟨_, x - y, by rw [map_sub, he, sub_self], i, sub_ne_zero.mpr hi, rfl⟩
   obtain ⟨z, hz, k, hk, heq⟩ := Nat.find_spec hp
   refine ⟨z, hz, ?_⟩
   by_contra! hd
@@ -66,7 +72,7 @@ private theorem primitive (L : (I → ℤ) →ₗ[ℤ] (J → ℤ))
 private def cut (x : ℤ) : ℤ := if (3 : ℤ) ∣ x then 0 else x
 
 private lemma cut_mul {a : ℤ} (ha : a = 0 ∨ ¬ (3 : ℤ) ∣ a) (x : ℤ) :
-    cut (a*x) = a * cut x := by
+    cut (a * x) = a * cut x := by
   rcases ha with rfl | ha
   · simp [cut]
   · simp [cut, Int.prime_three.dvd_mul, ha, mul_ite]
@@ -104,7 +110,7 @@ theorem separate (s : Finset (I → ℤ)) :
   classical
   suffices ∀ t : Finset I, ∃ f : (I → ℤ) →ₗ[ℤ] ℤ,
       ∀ x ∈ s, ∀ y ∈ s, f x = f y → ∀ i ∈ t, x i = y i by
-    obtain ⟨f,hf⟩ := this univ
+    obtain ⟨f, hf⟩ := this univ
     exact ⟨f, fun x hx y hy he => funext fun i => hf x hx y hy he i (mem_univ _)⟩
   intro t
   induction t using Finset.induction_on with
@@ -120,7 +126,7 @@ theorem separate (s : Finset (I → ℤ)) :
       by_contra hn
       apply hc
       apply mem_image.mpr
-      refine ⟨(x,y), mem_product.mpr ⟨hx, hy⟩, ?_⟩
+      refine ⟨(x, y), mem_product.mpr ⟨hx, hy⟩, ?_⟩
       change (g x - g y) / (y i - x i) = c
       rw [show g x - g y = c * (y i - x i) by linarith]
       exact Int.mul_ediv_cancel _ (sub_ne_zero.mpr (Ne.symm hn))

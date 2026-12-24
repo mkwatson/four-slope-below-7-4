@@ -3,41 +3,50 @@ module
 public import KatzTao.Record.Entropy
 public import Mathlib.Tactic.ClearExcept
 
-@[expose] public section
 /-! Copy-certificate proof of E₃ (DFZ VIII, 109) and a polynomial step for every k ≥ 4.
 The entropy masks read from low bit to high bit: A B C D R S T U (step: A B C D V).
 The names r... in each arithmetic lemma are zero-based row numbers in the Shannon/copy
 basis. We clear denominators in the 94-row base proof by multiplying by two. -/
+
+@[expose] public section
+
 noncomputable section
 namespace C3b
 set_option maxHeartbeats 16000000
 set_option maxRecDepth 8000
 universe u
+
 variable {Ω α β γ δ : Type u}
 
 /-- Expanded form of -k I(A;B) + (k+ℓ) I(A;B|C) + ℓ I(A;C|B) + I(B;C|A)
     + k I(A;B|D) + k I(C;D), with ℓ = k(k+1)/2 - 1. -/
 def poly (k a b c ab ac bc abc ad bd abd cd : ℝ) : ℝ :=
-  let l := k * (k+1) / 2 - 1;
-  -(k+1)*a - (k+l)*b - l*c + (k+l+1)*ab + (k+l+1)*ac + (k+2*l)*bc -
-    (k+2*l+1)*abc + k*ad + k*bd - k*abd - k*cd
+  let l := k * (k + 1) / 2 - 1;
+  -(k + 1) * a - (k + l) * b - l * c + (k + l + 1) * ab + (k + l + 1) * ac + (k + 2 * l) * bc -
+    (k + 2 * l + 1) * abc + k * ad + k * bd - k * abd - k * cd
 
+/-- The entropy polynomial evaluated on four observations. -/
 def E (k : ℕ) (P : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ) (D : Ω → δ) :=
-  poly k (ent P A) (ent P B) (ent P C) (ent P fun x => (A x,B x))
-    (ent P fun x => (A x,C x)) (ent P fun x => (B x,C x)) (ent P fun x => (A x,B x,C x))
-    (ent P fun x => (A x,D x)) (ent P fun x => (B x,D x)) (ent P fun x => (A x,B x,D x))
-    (ent P fun x => (C x,D x))
+  poly k (ent P A) (ent P B) (ent P C) (ent P fun x => (A x, B x))
+    (ent P fun x => (A x, C x)) (ent P fun x => (B x, C x)) (ent P fun x => (A x, B x, C x))
+    (ent P fun x => (A x, D x)) (ent P fun x => (B x, D x)) (ent P fun x => (A x, B x, D x))
+    (ent P fun x => (C x, D x))
 
 lemma submod_join {P : FinProb Ω} {f : Ω → α} {g : Ω → β} {z : Ω → γ} {j : Ω → δ}
     (hf : Factors P z f) (hg : Factors P z g)
     (he : ∀ x ∈ P.supp, ∀ y ∈ P.supp, j x = j y ↔ f x = f y ∧ g x = g y) :
     0 ≤ ent P f + ent P g - ent P z - ent P j := by
-  have e : ent P j = ent P (fun x => (f x,g x)) :=
+  have e : ent P j = ent P (fun x => (f x, g x)) :=
     ent_eq_of_equiv fun x hx y hy => (he x hx y hy).trans (iff_of_eq (Prod.mk.injEq ..)).symm
   rw [e]
   exact ent_submod hf hg
 
-private theorem baseSum  (h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h30 h31 h33 h34 h35 h36 h37 h38 h48 h49 h50 h51 h52 h53 h54 h55 h62 h63 h64 h65 h66 h67 h68 h70 h71 h72 h73 h74 h75 h76 h77 h79 h80 h81 h82 h83 h85 h86 h87 h91 h95 h96 h97 h98 h99 h100 h101 h102 h112 h113 h114 h115 h117 h118 h119 h127 h128 h129 h130 h132 h133 h136 h137 h138 h139 h140 h141 h142 h143 h144 h145 h147 h148 h149 h150 h151 h152 h156 h157 h158 h159 h160 h162 h164 h165 h176 h178 h182 h190 h191 h215 h223 h229 h245 h247 h255 : ℝ)
+private theorem baseSum (h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21
+    h22 h23 h30 h31 h33 h34 h35 h36 h37 h38 h48 h49 h50 h51 h52 h53 h54 h55 h62 h63 h64 h65 h66 h67
+    h68 h70 h71 h72 h73 h74 h75 h76 h77 h79 h80 h81 h82 h83 h85 h86 h87 h91 h95 h96 h97 h98 h99 h100
+    h101 h102 h112 h113 h114 h115 h117 h118 h119 h127 h128 h129 h130 h132 h133 h136 h137 h138 h139
+    h140 h141 h142 h143 h144 h145 h147 h148 h149 h150 h151 h152 h156 h157 h158 h159 h160 h162 h164
+    h165 h176 h178 h182 h190 h191 h215 h223 h229 h245 h247 h255 : ℝ)
     (r0 : h54 + h15 - h6 - h63 = 0)
     (r3 : h50 - h11 = 0)
     (r4 : h48 - h9 = 0)
@@ -157,231 +166,305 @@ private theorem baseSum  (h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h14 h15 h16 h1
 
 theorem e3_nonneg (P0 : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ) (D : Ω → δ) :
     0 ≤ E 3 P0 A B C D := by
-  obtain ⟨P1,c1⟩ := exists_cond_copy P0 (fun x => (B x,C x))
-  obtain ⟨P2,c2⟩ := exists_cond_copy P1 (fun x => (A x.1,C x.1,A x.2))
-  obtain ⟨P3,c3⟩ := exists_cond_copy P2 (fun x => (A x.1.1,B x.1.1,A x.1.2))
+  obtain ⟨P1, c1⟩ := exists_cond_copy P0 (fun x => (B x, C x))
+  obtain ⟨P2, c2⟩ := exists_cond_copy P1 (fun x => (A x.1, C x.1, A x.2))
+  obtain ⟨P3, c3⟩ := exists_cond_copy P2 (fun x => (A x.1.1, B x.1.1, A x.1.2))
   let h1 := ent P0 (fun x => (A x))
   let h2 := ent P0 (fun x => (B x))
-  let h3 := ent P0 (fun x => (A x,B x))
+  let h3 := ent P0 (fun x => (A x, B x))
   let h4 := ent P0 (fun x => (C x))
-  let h5 := ent P0 (fun x => (A x,C x))
-  let h6 := ent P0 (fun x => (B x,C x))
-  let h7 := ent P0 (fun x => (A x,B x,C x))
-  let h9 := ent P0 (fun x => (A x,D x))
-  let h10 := ent P0 (fun x => (B x,D x))
-  let h11 := ent P0 (fun x => (A x,B x,D x))
-  let h12 := ent P0 (fun x => (C x,D x))
-  let h13 := ent P0 (fun x => (A x,C x,D x))
-  let h14 := ent P0 (fun x => (B x,C x,D x))
-  let h15 := ent P0 (fun x => (A x,B x,C x,D x))
+  let h5 := ent P0 (fun x => (A x, C x))
+  let h6 := ent P0 (fun x => (B x, C x))
+  let h7 := ent P0 (fun x => (A x, B x, C x))
+  let h9 := ent P0 (fun x => (A x, D x))
+  let h10 := ent P0 (fun x => (B x, D x))
+  let h11 := ent P0 (fun x => (A x, B x, D x))
+  let h12 := ent P0 (fun x => (C x, D x))
+  let h13 := ent P0 (fun x => (A x, C x, D x))
+  let h14 := ent P0 (fun x => (B x, C x, D x))
+  let h15 := ent P0 (fun x => (A x, B x, C x, D x))
   let h16 := ent P1 (fun x => (A x.2))
-  let h17 := ent P1 (fun x => (A x.1,A x.2))
-  let h18 := ent P1 (fun x => (B x.1,A x.2))
-  let h19 := ent P1 (fun x => (A x.1,B x.1,A x.2))
-  let h20 := ent P1 (fun x => (C x.1,A x.2))
-  let h21 := ent P1 (fun x => (A x.1,C x.1,A x.2))
-  let h22 := ent P1 (fun x => (B x.1,C x.1,A x.2))
-  let h23 := ent P1 (fun x => (A x.1,B x.1,C x.1,A x.2))
-  let h30 := ent P1 (fun x => (B x.1,C x.1,D x.1,A x.2))
-  let h31 := ent P1 (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2))
-  let h33 := ent P1 (fun x => (A x.1,D x.2))
-  let h34 := ent P1 (fun x => (B x.1,D x.2))
-  let h35 := ent P1 (fun x => (A x.1,B x.1,D x.2))
-  let h36 := ent P1 (fun x => (C x.1,D x.2))
-  let h37 := ent P1 (fun x => (A x.1,C x.1,D x.2))
-  let h38 := ent P1 (fun x => (B x.1,C x.1,D x.2))
-  let h48 := ent P1 (fun x => (A x.2,D x.2))
-  let h49 := ent P1 (fun x => (A x.1,A x.2,D x.2))
-  let h50 := ent P1 (fun x => (B x.1,A x.2,D x.2))
-  let h51 := ent P1 (fun x => (A x.1,B x.1,A x.2,D x.2))
-  let h52 := ent P1 (fun x => (C x.1,A x.2,D x.2))
-  let h53 := ent P1 (fun x => (A x.1,C x.1,A x.2,D x.2))
-  let h54 := ent P1 (fun x => (B x.1,C x.1,A x.2,D x.2))
-  let h55 := ent P1 (fun x => (A x.1,B x.1,C x.1,A x.2,D x.2))
-  let h62 := ent P1 (fun x => (B x.1,C x.1,D x.1,A x.2,D x.2))
-  let h63 := ent P1 (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2,D x.2))
+  let h17 := ent P1 (fun x => (A x.1, A x.2))
+  let h18 := ent P1 (fun x => (B x.1, A x.2))
+  let h19 := ent P1 (fun x => (A x.1, B x.1, A x.2))
+  let h20 := ent P1 (fun x => (C x.1, A x.2))
+  let h21 := ent P1 (fun x => (A x.1, C x.1, A x.2))
+  let h22 := ent P1 (fun x => (B x.1, C x.1, A x.2))
+  let h23 := ent P1 (fun x => (A x.1, B x.1, C x.1, A x.2))
+  let h30 := ent P1 (fun x => (B x.1, C x.1, D x.1, A x.2))
+  let h31 := ent P1 (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2))
+  let h33 := ent P1 (fun x => (A x.1, D x.2))
+  let h34 := ent P1 (fun x => (B x.1, D x.2))
+  let h35 := ent P1 (fun x => (A x.1, B x.1, D x.2))
+  let h36 := ent P1 (fun x => (C x.1, D x.2))
+  let h37 := ent P1 (fun x => (A x.1, C x.1, D x.2))
+  let h38 := ent P1 (fun x => (B x.1, C x.1, D x.2))
+  let h48 := ent P1 (fun x => (A x.2, D x.2))
+  let h49 := ent P1 (fun x => (A x.1, A x.2, D x.2))
+  let h50 := ent P1 (fun x => (B x.1, A x.2, D x.2))
+  let h51 := ent P1 (fun x => (A x.1, B x.1, A x.2, D x.2))
+  let h52 := ent P1 (fun x => (C x.1, A x.2, D x.2))
+  let h53 := ent P1 (fun x => (A x.1, C x.1, A x.2, D x.2))
+  let h54 := ent P1 (fun x => (B x.1, C x.1, A x.2, D x.2))
+  let h55 := ent P1 (fun x => (A x.1, B x.1, C x.1, A x.2, D x.2))
+  let h62 := ent P1 (fun x => (B x.1, C x.1, D x.1, A x.2, D x.2))
+  let h63 := ent P1 (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2, D x.2))
   let h64 := ent P2 (fun x => (B x.2.1))
-  let h65 := ent P2 (fun x => (A x.1.1,B x.2.1))
-  let h66 := ent P2 (fun x => (B x.1.1,B x.2.1))
-  let h67 := ent P2 (fun x => (A x.1.1,B x.1.1,B x.2.1))
-  let h68 := ent P2 (fun x => (C x.1.1,B x.2.1))
-  let h70 := ent P2 (fun x => (B x.1.1,C x.1.1,B x.2.1))
-  let h71 := ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,B x.2.1))
-  let h72 := ent P2 (fun x => (D x.1.1,B x.2.1))
-  let h73 := ent P2 (fun x => (A x.1.1,D x.1.1,B x.2.1))
-  let h74 := ent P2 (fun x => (B x.1.1,D x.1.1,B x.2.1))
-  let h75 := ent P2 (fun x => (A x.1.1,B x.1.1,D x.1.1,B x.2.1))
-  let h76 := ent P2 (fun x => (C x.1.1,D x.1.1,B x.2.1))
-  let h77 := ent P2 (fun x => (A x.1.1,C x.1.1,D x.1.1,B x.2.1))
-  let h79 := ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,B x.2.1))
-  let h80 := ent P2 (fun x => (A x.1.2,B x.2.1))
-  let h81 := ent P2 (fun x => (A x.1.1,A x.1.2,B x.2.1))
-  let h82 := ent P2 (fun x => (B x.1.1,A x.1.2,B x.2.1))
-  let h83 := ent P2 (fun x => (A x.1.1,B x.1.1,A x.1.2,B x.2.1))
-  let h85 := ent P2 (fun x => (A x.1.1,C x.1.1,A x.1.2,B x.2.1))
-  let h86 := ent P2 (fun x => (B x.1.1,C x.1.1,A x.1.2,B x.2.1))
-  let h87 := ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2,B x.2.1))
-  let h91 := ent P2 (fun x => (A x.1.1,B x.1.1,D x.1.1,A x.1.2,B x.2.1))
-  let h95 := ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2,B x.2.1))
-  let h96 := ent P2 (fun x => (D x.1.2,B x.2.1))
-  let h97 := ent P2 (fun x => (A x.1.1,D x.1.2,B x.2.1))
-  let h98 := ent P2 (fun x => (B x.1.1,D x.1.2,B x.2.1))
-  let h99 := ent P2 (fun x => (A x.1.1,B x.1.1,D x.1.2,B x.2.1))
-  let h100 := ent P2 (fun x => (C x.1.1,D x.1.2,B x.2.1))
-  let h101 := ent P2 (fun x => (A x.1.1,C x.1.1,D x.1.2,B x.2.1))
-  let h102 := ent P2 (fun x => (B x.1.1,C x.1.1,D x.1.2,B x.2.1))
-  let h112 := ent P2 (fun x => (A x.1.2,D x.1.2,B x.2.1))
-  let h113 := ent P2 (fun x => (A x.1.1,A x.1.2,D x.1.2,B x.2.1))
-  let h114 := ent P2 (fun x => (B x.1.1,A x.1.2,D x.1.2,B x.2.1))
-  let h115 := ent P2 (fun x => (A x.1.1,B x.1.1,A x.1.2,D x.1.2,B x.2.1))
-  let h117 := ent P2 (fun x => (A x.1.1,C x.1.1,A x.1.2,D x.1.2,B x.2.1))
-  let h118 := ent P2 (fun x => (B x.1.1,C x.1.1,A x.1.2,D x.1.2,B x.2.1))
-  let h119 := ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2,D x.1.2,B x.2.1))
-  let h127 := ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2,D x.1.2,B x.2.1))
+  let h65 := ent P2 (fun x => (A x.1.1, B x.2.1))
+  let h66 := ent P2 (fun x => (B x.1.1, B x.2.1))
+  let h67 := ent P2 (fun x => (A x.1.1, B x.1.1, B x.2.1))
+  let h68 := ent P2 (fun x => (C x.1.1, B x.2.1))
+  let h70 := ent P2 (fun x => (B x.1.1, C x.1.1, B x.2.1))
+  let h71 := ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, B x.2.1))
+  let h72 := ent P2 (fun x => (D x.1.1, B x.2.1))
+  let h73 := ent P2 (fun x => (A x.1.1, D x.1.1, B x.2.1))
+  let h74 := ent P2 (fun x => (B x.1.1, D x.1.1, B x.2.1))
+  let h75 := ent P2 (fun x => (A x.1.1, B x.1.1, D x.1.1, B x.2.1))
+  let h76 := ent P2 (fun x => (C x.1.1, D x.1.1, B x.2.1))
+  let h77 := ent P2 (fun x => (A x.1.1, C x.1.1, D x.1.1, B x.2.1))
+  let h79 := ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, B x.2.1))
+  let h80 := ent P2 (fun x => (A x.1.2, B x.2.1))
+  let h81 := ent P2 (fun x => (A x.1.1, A x.1.2, B x.2.1))
+  let h82 := ent P2 (fun x => (B x.1.1, A x.1.2, B x.2.1))
+  let h83 := ent P2 (fun x => (A x.1.1, B x.1.1, A x.1.2, B x.2.1))
+  let h85 := ent P2 (fun x => (A x.1.1, C x.1.1, A x.1.2, B x.2.1))
+  let h86 := ent P2 (fun x => (B x.1.1, C x.1.1, A x.1.2, B x.2.1))
+  let h87 := ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2, B x.2.1))
+  let h91 := ent P2 (fun x => (A x.1.1, B x.1.1, D x.1.1, A x.1.2, B x.2.1))
+  let h95 := ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2, B x.2.1))
+  let h96 := ent P2 (fun x => (D x.1.2, B x.2.1))
+  let h97 := ent P2 (fun x => (A x.1.1, D x.1.2, B x.2.1))
+  let h98 := ent P2 (fun x => (B x.1.1, D x.1.2, B x.2.1))
+  let h99 := ent P2 (fun x => (A x.1.1, B x.1.1, D x.1.2, B x.2.1))
+  let h100 := ent P2 (fun x => (C x.1.1, D x.1.2, B x.2.1))
+  let h101 := ent P2 (fun x => (A x.1.1, C x.1.1, D x.1.2, B x.2.1))
+  let h102 := ent P2 (fun x => (B x.1.1, C x.1.1, D x.1.2, B x.2.1))
+  let h112 := ent P2 (fun x => (A x.1.2, D x.1.2, B x.2.1))
+  let h113 := ent P2 (fun x => (A x.1.1, A x.1.2, D x.1.2, B x.2.1))
+  let h114 := ent P2 (fun x => (B x.1.1, A x.1.2, D x.1.2, B x.2.1))
+  let h115 := ent P2 (fun x => (A x.1.1, B x.1.1, A x.1.2, D x.1.2, B x.2.1))
+  let h117 := ent P2 (fun x => (A x.1.1, C x.1.1, A x.1.2, D x.1.2, B x.2.1))
+  let h118 := ent P2 (fun x => (B x.1.1, C x.1.1, A x.1.2, D x.1.2, B x.2.1))
+  let h119 := ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2, D x.1.2, B x.2.1))
+  let h127 := ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2, D x.1.2, B x.2.1))
   let h128 := ent P3 (fun x => (B x.2.2.1))
-  let h129 := ent P3 (fun x => (A x.1.1.1,B x.2.2.1))
-  let h130 := ent P3 (fun x => (B x.1.1.1,B x.2.2.1))
-  let h132 := ent P3 (fun x => (C x.1.1.1,B x.2.2.1))
-  let h133 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,B x.2.2.1))
-  let h136 := ent P3 (fun x => (D x.1.1.1,B x.2.2.1))
-  let h137 := ent P3 (fun x => (A x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h138 := ent P3 (fun x => (B x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h139 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h140 := ent P3 (fun x => (C x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h141 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h142 := ent P3 (fun x => (B x.1.1.1,C x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h143 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,B x.2.2.1))
-  let h144 := ent P3 (fun x => (A x.1.1.2,B x.2.2.1))
-  let h145 := ent P3 (fun x => (A x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h147 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h148 := ent P3 (fun x => (C x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h149 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h150 := ent P3 (fun x => (B x.1.1.1,C x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h151 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h152 := ent P3 (fun x => (D x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h156 := ent P3 (fun x => (C x.1.1.1,D x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h157 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h158 := ent P3 (fun x => (B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h159 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,B x.2.2.1))
-  let h160 := ent P3 (fun x => (D x.1.1.2,B x.2.2.1))
-  let h162 := ent P3 (fun x => (B x.1.1.1,D x.1.1.2,B x.2.2.1))
-  let h164 := ent P3 (fun x => (C x.1.1.1,D x.1.1.2,B x.2.2.1))
-  let h165 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,D x.1.1.2,B x.2.2.1))
-  let h176 := ent P3 (fun x => (A x.1.1.2,D x.1.1.2,B x.2.2.1))
-  let h178 := ent P3 (fun x => (B x.1.1.1,A x.1.1.2,D x.1.1.2,B x.2.2.1))
-  let h182 := ent P3 (fun x => (B x.1.1.1,C x.1.1.1,A x.1.1.2,D x.1.1.2,B x.2.2.1))
-  let h190 := ent P3 (fun x => (B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2,B x.2.2.1))
-  let h191 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2,B x.2.2.1))
-  let h215 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,A x.1.1.2,B x.1.2.1,B x.2.2.1))
-  let h223 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,B x.1.2.1,B x.2.2.1))
-  let h229 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,D x.1.1.2,B x.1.2.1,B x.2.2.1))
-  let h245 := ent P3 (fun x => (A x.1.1.1,C x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1,B x.2.2.1))
-  let h247 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1,B x.2.2.1))
-  let h255 := ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1,B x.2.2.1))
+  let h129 := ent P3 (fun x => (A x.1.1.1, B x.2.2.1))
+  let h130 := ent P3 (fun x => (B x.1.1.1, B x.2.2.1))
+  let h132 := ent P3 (fun x => (C x.1.1.1, B x.2.2.1))
+  let h133 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, B x.2.2.1))
+  let h136 := ent P3 (fun x => (D x.1.1.1, B x.2.2.1))
+  let h137 := ent P3 (fun x => (A x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h138 := ent P3 (fun x => (B x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h139 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h140 := ent P3 (fun x => (C x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h141 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h142 := ent P3 (fun x => (B x.1.1.1, C x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h143 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, B x.2.2.1))
+  let h144 := ent P3 (fun x => (A x.1.1.2, B x.2.2.1))
+  let h145 := ent P3 (fun x => (A x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h147 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h148 := ent P3 (fun x => (C x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h149 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h150 := ent P3 (fun x => (B x.1.1.1, C x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h151 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h152 := ent P3 (fun x => (D x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h156 := ent P3 (fun x => (C x.1.1.1, D x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h157 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h158 := ent P3 (fun x => (B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h159 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, B x.2.2.1))
+  let h160 := ent P3 (fun x => (D x.1.1.2, B x.2.2.1))
+  let h162 := ent P3 (fun x => (B x.1.1.1, D x.1.1.2, B x.2.2.1))
+  let h164 := ent P3 (fun x => (C x.1.1.1, D x.1.1.2, B x.2.2.1))
+  let h165 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, D x.1.1.2, B x.2.2.1))
+  let h176 := ent P3 (fun x => (A x.1.1.2, D x.1.1.2, B x.2.2.1))
+  let h178 := ent P3 (fun x => (B x.1.1.1, A x.1.1.2, D x.1.1.2, B x.2.2.1))
+  let h182 := ent P3 (fun x => (B x.1.1.1, C x.1.1.1, A x.1.1.2, D x.1.1.2, B x.2.2.1))
+  let h190 := ent P3 (fun x => (B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, D x.1.1.2, B x.2.2.1))
+  let h191 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, D x.1.1.2,
+      B x.2.2.1))
+  let h215 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, A x.1.1.2, B x.1.2.1, B x.2.2.1))
+  let h223 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, B x.1.2.1,
+      B x.2.2.1))
+  let h229 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, D x.1.1.2, B x.1.2.1, B x.2.2.1))
+  let h245 := ent P3 (fun x => (A x.1.1.1, C x.1.1.1, A x.1.1.2, D x.1.1.2, B x.1.2.1, B x.2.2.1))
+  let h247 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, A x.1.1.2, D x.1.1.2, B x.1.2.1,
+      B x.2.2.1))
+  let h255 := ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, D x.1.1.2,
+      B x.1.2.1, B x.2.2.1))
   have e1_1 : ent P1 (fun x => (A x.1)) = h1 := Eq.trans (c1.entL (fun x => (A x))) (rfl)
-  have e1_2 : ent P2 (fun x => (A x.1.1)) = h1 := Eq.trans (c2.entL (fun x => (A x.1))) (Eq.trans (c1.entL (fun x => (A x))) (rfl))
-  have e1_3 : ent P3 (fun x => (A x.1.1.1)) = h1 := Eq.trans (c3.entL (fun x => (A x.1.1))) (Eq.trans (c2.entL (fun x => (A x.1))) (Eq.trans (c1.entL (fun x => (A x))) (rfl)))
+  have e1_2 : ent P2 (fun x => (A x.1.1)) = h1 := Eq.trans (c2.entL (fun x => (A x.1)))
+      (Eq.trans (c1.entL (fun x => (A x))) (rfl))
+  have e1_3 : ent P3 (fun x => (A x.1.1.1)) = h1 := Eq.trans (c3.entL (fun x => (A x.1.1)))
+      (Eq.trans (c2.entL (fun x => (A x.1))) (Eq.trans (c1.entL (fun x => (A x))) (rfl)))
   have e2_1 : ent P1 (fun x => (B x.1)) = h2 := Eq.trans (c1.entL (fun x => (B x))) (rfl)
-  have e2_2 : ent P2 (fun x => (B x.1.1)) = h2 := Eq.trans (c2.entL (fun x => (B x.1))) (Eq.trans (c1.entL (fun x => (B x))) (rfl))
-  have e2_3 : ent P3 (fun x => (B x.1.1.1)) = h2 := Eq.trans (c3.entL (fun x => (B x.1.1))) (Eq.trans (c2.entL (fun x => (B x.1))) (Eq.trans (c1.entL (fun x => (B x))) (rfl)))
-  have e3_1 : ent P1 (fun x => (A x.1,B x.1)) = h3 := Eq.trans (c1.entL (fun x => (A x,B x))) (rfl)
+  have e2_2 : ent P2 (fun x => (B x.1.1)) = h2 := Eq.trans (c2.entL (fun x => (B x.1)))
+      (Eq.trans (c1.entL (fun x => (B x))) (rfl))
+  have e2_3 : ent P3 (fun x => (B x.1.1.1)) = h2 := Eq.trans (c3.entL (fun x => (B x.1.1)))
+      (Eq.trans (c2.entL (fun x => (B x.1))) (Eq.trans (c1.entL (fun x => (B x))) (rfl)))
+  have e3_1 : ent P1 (fun x => (A x.1, B x.1)) = h3 := Eq.trans (c1.entL (fun x => (A x, B x)))
+      (rfl)
   have e4_1 : ent P1 (fun x => (C x.1)) = h4 := Eq.trans (c1.entL (fun x => (C x))) (rfl)
-  have e4_2 : ent P2 (fun x => (C x.1.1)) = h4 := Eq.trans (c2.entL (fun x => (C x.1))) (Eq.trans (c1.entL (fun x => (C x))) (rfl))
-  have e5_1 : ent P1 (fun x => (A x.1,C x.1)) = h5 := Eq.trans (c1.entL (fun x => (A x,C x))) (rfl)
-  have e6_2 : ent P2 (fun x => (B x.1.1,C x.1.1)) = h6 := Eq.trans (c2.entL (fun x => (B x.1,C x.1))) (Eq.trans (c1.entL (fun x => (B x,C x))) (rfl))
-  have e7_1 : ent P1 (fun x => (A x.1,B x.1,C x.1)) = h7 := Eq.trans (c1.entL (fun x => (A x,B x,C x))) (rfl)
-  have e9_2 : ent P2 (fun x => (A x.1.1,D x.1.1)) = h9 := Eq.trans (c2.entL (fun x => (A x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,D x))) (rfl))
-  have e9_3 : ent P3 (fun x => (A x.1.1.1,D x.1.1.1)) = h9 := Eq.trans (c3.entL (fun x => (A x.1.1,D x.1.1))) (Eq.trans (c2.entL (fun x => (A x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,D x))) (rfl)))
-  have e10_2 : ent P2 (fun x => (B x.1.1,D x.1.1)) = h10 := Eq.trans (c2.entL (fun x => (B x.1,D x.1))) (Eq.trans (c1.entL (fun x => (B x,D x))) (rfl))
-  have e10_3 : ent P3 (fun x => (B x.1.1.1,D x.1.1.1)) = h10 := Eq.trans (c3.entL (fun x => (B x.1.1,D x.1.1))) (Eq.trans (c2.entL (fun x => (B x.1,D x.1))) (Eq.trans (c1.entL (fun x => (B x,D x))) (rfl)))
-  have e11_2 : ent P2 (fun x => (A x.1.1,B x.1.1,D x.1.1)) = h11 := Eq.trans (c2.entL (fun x => (A x.1,B x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,B x,D x))) (rfl))
-  have e11_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,D x.1.1.1)) = h11 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,D x.1.1))) (Eq.trans (c2.entL (fun x => (A x.1,B x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,B x,D x))) (rfl)))
-  have e12_2 : ent P2 (fun x => (C x.1.1,D x.1.1)) = h12 := Eq.trans (c2.entL (fun x => (C x.1,D x.1))) (Eq.trans (c1.entL (fun x => (C x,D x))) (rfl))
-  have e12_3 : ent P3 (fun x => (C x.1.1.1,D x.1.1.1)) = h12 := Eq.trans (c3.entL (fun x => (C x.1.1,D x.1.1))) (Eq.trans (c2.entL (fun x => (C x.1,D x.1))) (Eq.trans (c1.entL (fun x => (C x,D x))) (rfl)))
-  have e13_2 : ent P2 (fun x => (A x.1.1,C x.1.1,D x.1.1)) = h13 := Eq.trans (c2.entL (fun x => (A x.1,C x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,C x,D x))) (rfl))
-  have e14_1 : ent P1 (fun x => (B x.1,C x.1,D x.1)) = h14 := Eq.trans (c1.entL (fun x => (B x,C x,D x))) (rfl)
-  have e14_3 : ent P3 (fun x => (B x.1.1.1,C x.1.1.1,D x.1.1.1)) = h14 := Eq.trans (c3.entL (fun x => (B x.1.1,C x.1.1,D x.1.1))) (Eq.trans (c2.entL (fun x => (B x.1,C x.1,D x.1))) (Eq.trans (c1.entL (fun x => (B x,C x,D x))) (rfl)))
-  have e15_1 : ent P1 (fun x => (A x.1,B x.1,C x.1,D x.1)) = h15 := Eq.trans (c1.entL (fun x => (A x,B x,C x,D x))) (rfl)
-  have e15_2 : ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1)) = h15 := Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,B x,C x,D x))) (rfl))
-  have e15_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1)) = h15 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1))) (Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,D x.1))) (Eq.trans (c1.entL (fun x => (A x,B x,C x,D x))) (rfl)))
+  have e4_2 : ent P2 (fun x => (C x.1.1)) = h4 := Eq.trans (c2.entL (fun x => (C x.1)))
+      (Eq.trans (c1.entL (fun x => (C x))) (rfl))
+  have e5_1 : ent P1 (fun x => (A x.1, C x.1)) = h5 := Eq.trans (c1.entL (fun x => (A x, C x)))
+      (rfl)
+  have e6_2 : ent P2 (fun x => (B x.1.1, C x.1.1)) = h6 := Eq.trans (c2.entL (fun x => (B x.1,
+      C x.1))) (Eq.trans (c1.entL (fun x => (B x, C x))) (rfl))
+  have e7_1 : ent P1 (fun x => (A x.1, B x.1, C x.1)) = h7 := Eq.trans (c1.entL (fun x => (A x, B x,
+      C x))) (rfl)
+  have e9_2 : ent P2 (fun x => (A x.1.1, D x.1.1)) = h9 := Eq.trans (c2.entL (fun x => (A x.1,
+      D x.1))) (Eq.trans (c1.entL (fun x => (A x, D x))) (rfl))
+  have e9_3 : ent P3 (fun x => (A x.1.1.1, D x.1.1.1)) = h9 := Eq.trans (c3.entL (fun x => (A x.1.1,
+      D x.1.1))) (Eq.trans (c2.entL (fun x => (A x.1, D x.1))) (Eq.trans (c1.entL (fun x => (A x,
+      D x))) (rfl)))
+  have e10_2 : ent P2 (fun x => (B x.1.1, D x.1.1)) = h10 := Eq.trans (c2.entL (fun x => (B x.1,
+      D x.1))) (Eq.trans (c1.entL (fun x => (B x, D x))) (rfl))
+  have e10_3 : ent P3 (fun x => (B x.1.1.1, D x.1.1.1)) = h10 := Eq.trans (c3.entL (fun x =>
+      (B x.1.1, D x.1.1))) (Eq.trans (c2.entL (fun x => (B x.1, D x.1)))
+      (Eq.trans (c1.entL (fun x => (B x, D x))) (rfl)))
+  have e11_2 : ent P2 (fun x => (A x.1.1, B x.1.1, D x.1.1)) = h11 := Eq.trans (c2.entL (fun x =>
+      (A x.1, B x.1, D x.1))) (Eq.trans (c1.entL (fun x => (A x, B x, D x))) (rfl))
+  have e11_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, D x.1.1.1)) = h11 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, D x.1.1))) (Eq.trans (c2.entL (fun x => (A x.1,
+      B x.1, D x.1))) (Eq.trans (c1.entL (fun x => (A x, B x, D x))) (rfl)))
+  have e12_2 : ent P2 (fun x => (C x.1.1, D x.1.1)) = h12 := Eq.trans (c2.entL (fun x => (C x.1,
+      D x.1))) (Eq.trans (c1.entL (fun x => (C x, D x))) (rfl))
+  have e12_3 : ent P3 (fun x => (C x.1.1.1, D x.1.1.1)) = h12 := Eq.trans (c3.entL (fun x =>
+      (C x.1.1, D x.1.1))) (Eq.trans (c2.entL (fun x => (C x.1, D x.1)))
+      (Eq.trans (c1.entL (fun x => (C x, D x))) (rfl)))
+  have e13_2 : ent P2 (fun x => (A x.1.1, C x.1.1, D x.1.1)) = h13 := Eq.trans (c2.entL (fun x =>
+      (A x.1, C x.1, D x.1))) (Eq.trans (c1.entL (fun x => (A x, C x, D x))) (rfl))
+  have e14_1 : ent P1 (fun x => (B x.1, C x.1, D x.1)) = h14 := Eq.trans (c1.entL (fun x => (B x,
+      C x, D x))) (rfl)
+  have e14_3 : ent P3 (fun x => (B x.1.1.1, C x.1.1.1, D x.1.1.1)) = h14 :=
+      Eq.trans (c3.entL (fun x => (B x.1.1, C x.1.1, D x.1.1))) (Eq.trans (c2.entL (fun x => (B x.1,
+      C x.1, D x.1))) (Eq.trans (c1.entL (fun x => (B x, C x, D x))) (rfl)))
+  have e15_1 : ent P1 (fun x => (A x.1, B x.1, C x.1, D x.1)) = h15 := Eq.trans (c1.entL (fun x =>
+      (A x, B x, C x, D x))) (rfl)
+  have e15_2 : ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1)) = h15 :=
+      Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, D x.1))) (Eq.trans (c1.entL (fun x => (A x,
+      B x, C x, D x))) (rfl))
+  have e15_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1)) = h15 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1)))
+      (Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, D x.1))) (Eq.trans (c1.entL (fun x => (A x,
+      B x, C x, D x))) (rfl)))
   have e16_2 : ent P2 (fun x => (A x.1.2)) = h16 := Eq.trans (c2.entL (fun x => (A x.2))) (rfl)
-  have e16_3 : ent P3 (fun x => (A x.1.1.2)) = h16 := Eq.trans (c3.entL (fun x => (A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.2))) (rfl))
-  have e17_3 : ent P3 (fun x => (A x.1.1.1,A x.1.1.2)) = h17 := Eq.trans (c3.entL (fun x => (A x.1.1,A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,A x.2))) (rfl))
-  have e21_3 : ent P3 (fun x => (A x.1.1.1,C x.1.1.1,A x.1.1.2)) = h21 := Eq.trans (c3.entL (fun x => (A x.1.1,C x.1.1,A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,C x.1,A x.2))) (rfl))
-  have e23_2 : ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2)) = h23 := Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,A x.2))) (rfl)
-  have e23_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,A x.1.1.2)) = h23 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,A x.2))) (rfl))
-  have e31_2 : ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2)) = h31 := Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2))) (rfl)
-  have e31_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2)) = h31 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2))) (rfl))
-  have e34_2 : ent P2 (fun x => (B x.1.1,D x.1.2)) = h34 := Eq.trans (c2.entL (fun x => (B x.1,D x.2))) (rfl)
-  have e34_3 : ent P3 (fun x => (B x.1.1.1,D x.1.1.2)) = h34 := Eq.trans (c3.entL (fun x => (B x.1.1,D x.1.2))) (Eq.trans (c2.entL (fun x => (B x.1,D x.2))) (rfl))
-  have e36_2 : ent P2 (fun x => (C x.1.1,D x.1.2)) = h36 := Eq.trans (c2.entL (fun x => (C x.1,D x.2))) (rfl)
-  have e37_3 : ent P3 (fun x => (A x.1.1.1,C x.1.1.1,D x.1.1.2)) = h37 := Eq.trans (c3.entL (fun x => (A x.1.1,C x.1.1,D x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,C x.1,D x.2))) (rfl))
-  have e38_2 : ent P2 (fun x => (B x.1.1,C x.1.1,D x.1.2)) = h38 := Eq.trans (c2.entL (fun x => (B x.1,C x.1,D x.2))) (rfl)
-  have e48_2 : ent P2 (fun x => (A x.1.2,D x.1.2)) = h48 := Eq.trans (c2.entL (fun x => (A x.2,D x.2))) (rfl)
-  have e48_3 : ent P3 (fun x => (A x.1.1.2,D x.1.1.2)) = h48 := Eq.trans (c3.entL (fun x => (A x.1.2,D x.1.2))) (Eq.trans (c2.entL (fun x => (A x.2,D x.2))) (rfl))
-  have e50_3 : ent P3 (fun x => (B x.1.1.1,A x.1.1.2,D x.1.1.2)) = h50 := Eq.trans (c3.entL (fun x => (B x.1.1,A x.1.2,D x.1.2))) (Eq.trans (c2.entL (fun x => (B x.1,A x.2,D x.2))) (rfl))
-  have e51_2 : ent P2 (fun x => (A x.1.1,B x.1.1,A x.1.2,D x.1.2)) = h51 := Eq.trans (c2.entL (fun x => (A x.1,B x.1,A x.2,D x.2))) (rfl)
-  have e54_2 : ent P2 (fun x => (B x.1.1,C x.1.1,A x.1.2,D x.1.2)) = h54 := Eq.trans (c2.entL (fun x => (B x.1,C x.1,A x.2,D x.2))) (rfl)
-  have e54_3 : ent P3 (fun x => (B x.1.1.1,C x.1.1.1,A x.1.1.2,D x.1.1.2)) = h54 := Eq.trans (c3.entL (fun x => (B x.1.1,C x.1.1,A x.1.2,D x.1.2))) (Eq.trans (c2.entL (fun x => (B x.1,C x.1,A x.2,D x.2))) (rfl))
-  have e55_2 : ent P2 (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2,D x.1.2)) = h55 := Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,A x.2,D x.2))) (rfl)
-  have e62_3 : ent P3 (fun x => (B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2)) = h62 := Eq.trans (c3.entL (fun x => (B x.1.1,C x.1.1,D x.1.1,A x.1.2,D x.1.2))) (Eq.trans (c2.entL (fun x => (B x.1,C x.1,D x.1,A x.2,D x.2))) (rfl))
-  have e63_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2)) = h63 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2,D x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2,D x.2))) (rfl))
-  have e87_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,A x.1.1.2,B x.1.2.1)) = h87 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2,B x.2.1))) (rfl)
-  have e101_3 : ent P3 (fun x => (A x.1.1.1,C x.1.1.1,D x.1.1.2,B x.1.2.1)) = h101 := Eq.trans (c3.entL (fun x => (A x.1.1,C x.1.1,D x.1.2,B x.2.1))) (rfl)
-  have e117_3 : ent P3 (fun x => (A x.1.1.1,C x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1)) = h117 := Eq.trans (c3.entL (fun x => (A x.1.1,C x.1.1,A x.1.2,D x.1.2,B x.2.1))) (rfl)
-  have e119_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1)) = h119 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,A x.1.2,D x.1.2,B x.2.1))) (rfl)
-  have e127_3 : ent P3 (fun x => (A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1)) = h127 := Eq.trans (c3.entL (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2,D x.1.2,B x.2.1))) (rfl)
+  have e16_3 : ent P3 (fun x => (A x.1.1.2)) = h16 := Eq.trans (c3.entL (fun x => (A x.1.2)))
+      (Eq.trans (c2.entL (fun x => (A x.2))) (rfl))
+  have e17_3 : ent P3 (fun x => (A x.1.1.1, A x.1.1.2)) = h17 := Eq.trans (c3.entL (fun x =>
+      (A x.1.1, A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1, A x.2))) (rfl))
+  have e21_3 : ent P3 (fun x => (A x.1.1.1, C x.1.1.1, A x.1.1.2)) = h21 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, C x.1.1, A x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,
+      C x.1, A x.2))) (rfl))
+  have e23_2 : ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2)) = h23 :=
+      Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, A x.2))) (rfl)
+  have e23_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, A x.1.1.2)) = h23 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2)))
+      (Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, A x.2))) (rfl))
+  have e31_2 : ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2)) = h31 :=
+      Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2))) (rfl)
+  have e31_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2)) = h31 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2)))
+      (Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2))) (rfl))
+  have e34_2 : ent P2 (fun x => (B x.1.1, D x.1.2)) = h34 := Eq.trans (c2.entL (fun x => (B x.1,
+      D x.2))) (rfl)
+  have e34_3 : ent P3 (fun x => (B x.1.1.1, D x.1.1.2)) = h34 := Eq.trans (c3.entL (fun x =>
+      (B x.1.1, D x.1.2))) (Eq.trans (c2.entL (fun x => (B x.1, D x.2))) (rfl))
+  have e36_2 : ent P2 (fun x => (C x.1.1, D x.1.2)) = h36 := Eq.trans (c2.entL (fun x => (C x.1,
+      D x.2))) (rfl)
+  have e37_3 : ent P3 (fun x => (A x.1.1.1, C x.1.1.1, D x.1.1.2)) = h37 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, C x.1.1, D x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1,
+      C x.1, D x.2))) (rfl))
+  have e38_2 : ent P2 (fun x => (B x.1.1, C x.1.1, D x.1.2)) = h38 := Eq.trans (c2.entL (fun x =>
+      (B x.1, C x.1, D x.2))) (rfl)
+  have e48_2 : ent P2 (fun x => (A x.1.2, D x.1.2)) = h48 := Eq.trans (c2.entL (fun x => (A x.2,
+      D x.2))) (rfl)
+  have e48_3 : ent P3 (fun x => (A x.1.1.2, D x.1.1.2)) = h48 := Eq.trans (c3.entL (fun x =>
+      (A x.1.2, D x.1.2))) (Eq.trans (c2.entL (fun x => (A x.2, D x.2))) (rfl))
+  have e50_3 : ent P3 (fun x => (B x.1.1.1, A x.1.1.2, D x.1.1.2)) = h50 :=
+      Eq.trans (c3.entL (fun x => (B x.1.1, A x.1.2, D x.1.2))) (Eq.trans (c2.entL (fun x => (B x.1,
+      A x.2, D x.2))) (rfl))
+  have e51_2 : ent P2 (fun x => (A x.1.1, B x.1.1, A x.1.2, D x.1.2)) = h51 :=
+      Eq.trans (c2.entL (fun x => (A x.1, B x.1, A x.2, D x.2))) (rfl)
+  have e54_2 : ent P2 (fun x => (B x.1.1, C x.1.1, A x.1.2, D x.1.2)) = h54 :=
+      Eq.trans (c2.entL (fun x => (B x.1, C x.1, A x.2, D x.2))) (rfl)
+  have e54_3 : ent P3 (fun x => (B x.1.1.1, C x.1.1.1, A x.1.1.2, D x.1.1.2)) = h54 :=
+      Eq.trans (c3.entL (fun x => (B x.1.1, C x.1.1, A x.1.2, D x.1.2)))
+      (Eq.trans (c2.entL (fun x => (B x.1, C x.1, A x.2, D x.2))) (rfl))
+  have e55_2 : ent P2 (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2, D x.1.2)) = h55 :=
+      Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, A x.2, D x.2))) (rfl)
+  have e62_3 : ent P3 (fun x => (B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, D x.1.1.2)) = h62 :=
+      Eq.trans (c3.entL (fun x => (B x.1.1, C x.1.1, D x.1.1, A x.1.2, D x.1.2)))
+      (Eq.trans (c2.entL (fun x => (B x.1, C x.1, D x.1, A x.2, D x.2))) (rfl))
+  have e63_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2,
+      D x.1.1.2)) = h63 := Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2,
+      D x.1.2))) (Eq.trans (c2.entL (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2, D x.2))) (rfl))
+  have e87_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, A x.1.1.2, B x.1.2.1)) = h87 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2, B x.2.1))) (rfl)
+  have e101_3 : ent P3 (fun x => (A x.1.1.1, C x.1.1.1, D x.1.1.2, B x.1.2.1)) = h101 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, C x.1.1, D x.1.2, B x.2.1))) (rfl)
+  have e117_3 : ent P3 (fun x => (A x.1.1.1, C x.1.1.1, A x.1.1.2, D x.1.1.2, B x.1.2.1)) = h117 :=
+      Eq.trans (c3.entL (fun x => (A x.1.1, C x.1.1, A x.1.2, D x.1.2, B x.2.1))) (rfl)
+  have e119_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, A x.1.1.2, D x.1.1.2,
+      B x.1.2.1)) = h119 := Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, A x.1.2,
+      D x.1.2, B x.2.1))) (rfl)
+  have e127_3 : ent P3 (fun x => (A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2, D x.1.1.2,
+      B x.1.2.1)) = h127 := Eq.trans (c3.entL (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1,
+      A x.1.2, D x.1.2, B x.2.1))) (rfl)
   have r0 : h54 + h15 - h6 - h63 = 0 := by
-    have H := c1.ci (f := (fun x => (A x,B x,C x,D x))) (g := (fun x => (A x,B x,C x,D x))) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
-    have hg : h54 = ent P0 (fun x => (A x,B x,C x,D x)) := by
-      refine Eq.trans ?_ (c1.entR (fun x => (A x,B x,C x,D x)))
+    have H := c1.ci (f := (fun x => (A x, B x, C x, D x))) (g := (fun x => (A x, B x, C x, D x)))
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+    have hg : h54 = ent P0 (fun x => (A x, B x, C x, D x)) := by
+      refine Eq.trans ?_ (c1.entR (fun x => (A x, B x, C x, D x)))
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    have hj : h63 = ent P1 (fun x => ((A x.1,B x.1,C x.1,D x.1),(A x.2,B x.2,C x.2,D x.2))) := by
+    have hj : h63 = ent P1 (fun x => ((A x.1, B x.1, C x.1, D x.1), (A x.2, B x.2, C x.2,
+        D x.2))) := by
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    rw [hg,hj,add_comm]; exact H
+    rw [hg, hj, add_comm]; exact H
   have r3 : h50 - h11 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,B x,D x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, B x, D x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r4 : h48 - h9 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,D x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, D x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢
   have r6 : h36 - h12 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (C x,D x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (C x, D x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r7 : h34 - h10 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (B x,D x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (B x, D x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r9 : h22 - h7 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,B x,C x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, B x, C x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r10 : h20 - h5 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,C x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, C x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r11 : h18 - h3 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,B x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, B x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
@@ -392,94 +475,106 @@ theorem e3_nonneg (P0 : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → 
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢
   have r13 : h85 + h63 - h21 - h127 = 0 := by
-    have H := c2.ci (f := (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2,D x.2))) (g := (fun x => (A x.1,B x.1,C x.1,A x.2))) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
-    have hg : h85 = ent P1 (fun x => (A x.1,B x.1,C x.1,A x.2)) := by
-      refine Eq.trans ?_ (c2.entR (fun x => (A x.1,B x.1,C x.1,A x.2)))
+    have H := c2.ci (f := (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2, D x.2))) (g := (fun x =>
+        (A x.1, B x.1, C x.1, A x.2)))
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+    have hg : h85 = ent P1 (fun x => (A x.1, B x.1, C x.1, A x.2)) := by
+      refine Eq.trans ?_ (c2.entR (fun x => (A x.1, B x.1, C x.1, A x.2)))
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    have hj : h127 = ent P2 (fun x => ((A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2,D x.1.2),(A x.2.1,B x.2.1,C x.2.1,A x.2.2))) := by
+    have hj : h127 = ent P2 (fun x => ((A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2, D x.1.2),
+        (A x.2.1, B x.2.1, C x.2.1, A x.2.2))) := by
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    rw [hg,hj,add_comm]; exact H
+    rw [hg, hj, add_comm]; exact H
   have r14 : h85 - h23 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (A x.1,B x.1,C x.1,A x.2))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (A x.1, B x.1, C x.1, A x.2))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r16 : h81 - h19 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (A x.1,B x.1,A x.2))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (A x.1, B x.1, A x.2))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r17 : h80 - h18 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (B x.1,A x.2))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (B x.1, A x.2))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r19 : h68 - h6 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (B x.1,C x.1))) (Eq.trans (c1.entL (fun x => (B x,C x))) (rfl)))
+    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (B x.1, C x.1))) (Eq.trans (c1.entL (fun x =>
+        (B x, C x))) (rfl)))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r20 : h65 - h3 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (A x.1,B x.1))) (Eq.trans (c1.entL (fun x => (A x,B x))) (rfl)))
+    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (A x.1, B x.1))) (Eq.trans (c1.entL (fun x =>
+        (A x, B x))) (rfl)))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r21 : h64 - h2 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (B x.1))) (Eq.trans (c1.entL (fun x => (B x))) (rfl)))
+    refine Eq.trans ?_ (Eq.trans (c2.entR (fun x => (B x.1))) (Eq.trans (c1.entL (fun x => (B x)))
+        (rfl)))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c2.mem x hx).2.2; have v := (c2.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢
   have r22 : h147 + h127 - h19 - h255 = 0 := by
-    have H := c3.ci (f := (fun x => (A x.1.1,B x.1.1,C x.1.1,D x.1.1,A x.1.2,D x.1.2,B x.2.1))) (g := (fun x => (A x.1.1,B x.1.1,A x.1.2,B x.2.1))) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
-    have hg : h147 = ent P2 (fun x => (A x.1.1,B x.1.1,A x.1.2,B x.2.1)) := by
-      refine Eq.trans ?_ (c3.entR (fun x => (A x.1.1,B x.1.1,A x.1.2,B x.2.1)))
+    have H := c3.ci (f := (fun x => (A x.1.1, B x.1.1, C x.1.1, D x.1.1, A x.1.2, D x.1.2,
+        B x.2.1))) (g := (fun x => (A x.1.1, B x.1.1, A x.1.2, B x.2.1)))
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+    have hg : h147 = ent P2 (fun x => (A x.1.1, B x.1.1, A x.1.2, B x.2.1)) := by
+      refine Eq.trans ?_ (c3.entR (fun x => (A x.1.1, B x.1.1, A x.1.2, B x.2.1)))
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    have hj : h255 = ent P3 (fun x => ((A x.1.1.1,B x.1.1.1,C x.1.1.1,D x.1.1.1,A x.1.1.2,D x.1.1.2,B x.1.2.1),(A x.2.1.1,B x.2.1.1,A x.2.1.2,B x.2.2.1))) := by
+    have hj : h255 = ent P3 (fun x => ((A x.1.1.1, B x.1.1.1, C x.1.1.1, D x.1.1.1, A x.1.1.2,
+        D x.1.1.2, B x.1.2.1), (A x.2.1.1, B x.2.1.1, A x.2.1.2, B x.2.2.1))) := by
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    have hz : ent P2 (fun x => (A x.1.1,B x.1.1,A x.1.2)) = h19 := c2.entL (fun x => (A x.1,B x.1,A x.2))
+    have hz : ent P2 (fun x => (A x.1.1, B x.1.1, A x.1.2)) = h19 := c2.entL (fun x => (A x.1,
+        B x.1, A x.2))
     rw [hz] at H
-    rw [hg,hj,add_comm]; exact H
+    rw [hg, hj, add_comm]; exact H
   have r23 : h147 - h83 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.1,B x.1.1,A x.1.2,B x.2.1))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.1, B x.1.1, A x.1.2, B x.2.1))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r25 : h145 - h81 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.1,A x.1.2,B x.2.1))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.1, A x.1.2, B x.2.1))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r26 : h144 - h80 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.2,B x.2.1))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.2, B x.2.1))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r28 : h130 - h66 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (B x.1.1,B x.2.1))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (B x.1.1, B x.2.1))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r29 : h129 - h65 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.1,B x.2.1))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c3.entR (fun x => (A x.1.1, B x.2.1))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c3.mem x hx).2.2; have v := (c3.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
@@ -665,10 +760,22 @@ theorem e3_nonneg (P0 : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → 
   have r1807 : 0 ≤ h87 + h151 - h23 - h215 := by
     rw [← e87_3, ← e23_3]
     apply submod_join <;> intro x _ y _ <;> clear * - <;> simp only [Prod.mk.injEq] <;> grind only
-  have result := baseSum h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h30 h31 h33 h34 h35 h36 h37 h38 h48 h49 h50 h51 h52 h53 h54 h55 h62 h63 h64 h65 h66 h67 h68 h70 h71 h72 h73 h74 h75 h76 h77 h79 h80 h81 h82 h83 h85 h86 h87 h91 h95 h96 h97 h98 h99 h100 h101 h102 h112 h113 h114 h115 h117 h118 h119 h127 h128 h129 h130 h132 h133 h136 h137 h138 h139 h140 h141 h142 h143 h144 h145 h147 h148 h149 h150 h151 h152 h156 h157 h158 h159 h160 h162 h164 h165 h176 h178 h182 h190 h191 h215 h223 h229 h245 h247 h255
-    r0 r3 r4 r6 r7 r9 r10 r11 r12 r13 r14 r16 r17 r19 r20 r21 r22 r23 r25 r26 r28 r29 r30 r65 r68 r84 r89 r137 r149 r153 r262 r270 r275 r284 r287 r292 r324 r333 r341 r343 r350 r357 r416 r455 r638 r639 r640 r653 r669 r788 r799 r804 r811 r864 r898 r918 r975 r979 r980 r1030 r1046 r1061 r1099 r1119 r1164 r1181 r1183 r1217 r1222 r1235 r1247 r1255 r1272 r1287 r1303 r1304 r1335 r1367 r1380 r1381 r1431 r1444 r1445 r1552 r1585 r1679 r1686 r1700 r1711 r1750 r1764 r1767 r1793 r1807
-  exact nonneg_of_mul_nonneg_right result (by norm_num : (0:ℝ) < 2)
-private theorem stepSum (x : ℝ) (hx : 4 ≤ x) (h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27 h28 h29 h31 : ℝ)
+  have result := baseSum h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22
+      h23 h30 h31 h33 h34 h35 h36 h37 h38 h48 h49 h50 h51 h52 h53 h54 h55 h62 h63 h64 h65 h66 h67
+      h68 h70 h71 h72 h73 h74 h75 h76 h77 h79 h80 h81 h82 h83 h85 h86 h87 h91 h95 h96 h97 h98 h99
+      h100 h101 h102 h112 h113 h114 h115 h117 h118 h119 h127 h128 h129 h130 h132 h133 h136 h137 h138
+      h139 h140 h141 h142 h143 h144 h145 h147 h148 h149 h150 h151 h152 h156 h157 h158 h159 h160 h162
+      h164 h165 h176 h178 h182 h190 h191 h215 h223 h229 h245 h247 h255
+    r0 r3 r4 r6 r7 r9 r10 r11 r12 r13 r14 r16 r17 r19 r20 r21 r22 r23 r25 r26 r28 r29 r30 r65 r68
+        r84 r89 r137 r149 r153 r262 r270 r275 r284 r287 r292 r324 r333 r341 r343 r350 r357 r416 r455
+        r638 r639 r640 r653 r669 r788 r799 r804 r811 r864 r898 r918 r975 r979 r980 r1030 r1046 r1061
+        r1099 r1119 r1164 r1181 r1183 r1217 r1222 r1235 r1247 r1255 r1272 r1287 r1303 r1304 r1335
+        r1367 r1380 r1381 r1431 r1444 r1445 r1552 r1585 r1679 r1686 r1700 r1711 r1750 r1764 r1767
+        r1793 r1807
+  exact nonneg_of_mul_nonneg_right result (by norm_num : (0 : ℝ) < 2)
+
+private theorem stepSum (x : ℝ) (hx : 4 ≤ x) (h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h15 h16 h17
+    h18 h19 h20 h21 h22 h23 h24 h25 h26 h27 h28 h29 h31 : ℝ)
     (r0 : h22 + h15 - h6 - h31 = 0)
     (r1 : h22 - h7 = 0)
     (r2 : h20 - h5 = 0)
@@ -684,89 +791,102 @@ private theorem stepSum (x : ℝ) (hx : 4 ≤ x) (h1 h2 h3 h4 h5 h6 h7 h9 h10 h1
     (r82 : 0 ≤ h15 + h23 - h7 - h31)
     (r87 : 0 ≤ h10 + h18 - h2 - h26)
     (r88 : 0 ≤ h9 + h17 - h1 - h25)
-    : 0 ≤ poly x h1 h2 h4 h3 h5 h6 h7 h9 h10 h11 h12 - poly (x-1) h17 h18 h20 h19 h21 h22 h23 h25 h26 h27 h28 := by
+    : 0 ≤ poly x h1 h2 h4 h3 h5 h6 h7 h9 h10 h11 h12 - poly (x - 1) h17 h18 h20 h19 h21 h22 h23 h25
+        h26 h27 h28 := by
   unfold poly
   have h1 : 0 ≤ x := by linarith
-  have h2 : 0 ≤ x*(x+1)/2-1 := by nlinarith
-  have h3 : 0 ≤ x*x-2 := by nlinarith
+  have h2 : 0 ≤ x * (x + 1) / 2 - 1 := by nlinarith
+  have h3 : 0 ≤ x * x - 2 := by nlinarith
   linear_combination
-    (x*x+2*x-2) * r0 - (2*x+1) * r1 + (x+1) * r2 + (x+1) * r3 - 1 * r4
-     + 1 * r11 + x * r35 + (x*(x+1)/2-1) * r39 + (x*(x+1)/2-1) * r40 + x * r58
-     + 1 * r69 + x * r74 + (x*x-2) * r82 + x * r87 + x * r88
+    (x * x + 2 * x - 2) * r0 - (2 * x + 1) * r1 + (x + 1) * r2 + (x + 1) * r3 - 1 * r4
+     + 1 * r11 + x * r35 + (x * (x + 1) / 2 - 1) * r39 + (x * (x + 1) / 2 - 1) * r40 + x * r58
+     + 1 * r69 + x * r74 + (x * x - 2) * r82 + x * r87 + x * r88
 
-theorem ek_step (k : ℕ) (hk : 4 ≤ k) (P0 : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ) (D : Ω → δ) :
-    ∃ P1 : FinProb (Ω × Ω), Copy P0 (fun x => (B x,C x)) P1 ∧
-      E (k-1) P1 (fun x => (A x.1,A x.2)) (fun x => (B x.1,A x.2))
-        (fun x => (C x.1,A x.2)) (fun x => D x.1) ≤ E k P0 A B C D := by
-  obtain ⟨P1,c1⟩ := exists_cond_copy P0 (fun x => (B x,C x))
-  refine ⟨P1,c1,?_⟩
+theorem ek_step (k : ℕ) (hk : 4 ≤ k) (P0 : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ)
+    (D : Ω → δ) :
+    ∃ P1 : FinProb (Ω × Ω), Copy P0 (fun x => (B x, C x)) P1 ∧
+      E (k - 1) P1 (fun x => (A x.1, A x.2)) (fun x => (B x.1, A x.2))
+        (fun x => (C x.1, A x.2)) (fun x => D x.1) ≤ E k P0 A B C D := by
+  obtain ⟨P1, c1⟩ := exists_cond_copy P0 (fun x => (B x, C x))
+  refine ⟨P1, c1, ?_⟩
   let h1 := ent P0 (fun x => (A x))
   let h2 := ent P0 (fun x => (B x))
-  let h3 := ent P0 (fun x => (A x,B x))
+  let h3 := ent P0 (fun x => (A x, B x))
   let h4 := ent P0 (fun x => (C x))
-  let h5 := ent P0 (fun x => (A x,C x))
-  let h6 := ent P0 (fun x => (B x,C x))
-  let h7 := ent P0 (fun x => (A x,B x,C x))
-  let h9 := ent P0 (fun x => (A x,D x))
-  let h10 := ent P0 (fun x => (B x,D x))
-  let h11 := ent P0 (fun x => (A x,B x,D x))
-  let h12 := ent P0 (fun x => (C x,D x))
-  let h13 := ent P0 (fun x => (A x,C x,D x))
-  let h15 := ent P0 (fun x => (A x,B x,C x,D x))
+  let h5 := ent P0 (fun x => (A x, C x))
+  let h6 := ent P0 (fun x => (B x, C x))
+  let h7 := ent P0 (fun x => (A x, B x, C x))
+  let h9 := ent P0 (fun x => (A x, D x))
+  let h10 := ent P0 (fun x => (B x, D x))
+  let h11 := ent P0 (fun x => (A x, B x, D x))
+  let h12 := ent P0 (fun x => (C x, D x))
+  let h13 := ent P0 (fun x => (A x, C x, D x))
+  let h15 := ent P0 (fun x => (A x, B x, C x, D x))
   let h16 := ent P1 (fun x => (A x.2))
-  let h17 := ent P1 (fun x => (A x.1,A x.2))
-  let h18 := ent P1 (fun x => (B x.1,A x.2))
-  let h19 := ent P1 (fun x => (A x.1,B x.1,A x.2))
-  let h20 := ent P1 (fun x => (C x.1,A x.2))
-  let h21 := ent P1 (fun x => (A x.1,C x.1,A x.2))
-  let h22 := ent P1 (fun x => (B x.1,C x.1,A x.2))
-  let h23 := ent P1 (fun x => (A x.1,B x.1,C x.1,A x.2))
-  let h24 := ent P1 (fun x => (D x.1,A x.2))
-  let h25 := ent P1 (fun x => (A x.1,D x.1,A x.2))
-  let h26 := ent P1 (fun x => (B x.1,D x.1,A x.2))
-  let h27 := ent P1 (fun x => (A x.1,B x.1,D x.1,A x.2))
-  let h28 := ent P1 (fun x => (C x.1,D x.1,A x.2))
-  let h29 := ent P1 (fun x => (A x.1,C x.1,D x.1,A x.2))
-  let h31 := ent P1 (fun x => (A x.1,B x.1,C x.1,D x.1,A x.2))
+  let h17 := ent P1 (fun x => (A x.1, A x.2))
+  let h18 := ent P1 (fun x => (B x.1, A x.2))
+  let h19 := ent P1 (fun x => (A x.1, B x.1, A x.2))
+  let h20 := ent P1 (fun x => (C x.1, A x.2))
+  let h21 := ent P1 (fun x => (A x.1, C x.1, A x.2))
+  let h22 := ent P1 (fun x => (B x.1, C x.1, A x.2))
+  let h23 := ent P1 (fun x => (A x.1, B x.1, C x.1, A x.2))
+  let h24 := ent P1 (fun x => (D x.1, A x.2))
+  let h25 := ent P1 (fun x => (A x.1, D x.1, A x.2))
+  let h26 := ent P1 (fun x => (B x.1, D x.1, A x.2))
+  let h27 := ent P1 (fun x => (A x.1, B x.1, D x.1, A x.2))
+  let h28 := ent P1 (fun x => (C x.1, D x.1, A x.2))
+  let h29 := ent P1 (fun x => (A x.1, C x.1, D x.1, A x.2))
+  let h31 := ent P1 (fun x => (A x.1, B x.1, C x.1, D x.1, A x.2))
   have e1_1 : ent P1 (fun x => (A x.1)) = h1 := Eq.trans (c1.entL (fun x => (A x))) (rfl)
   have e2_1 : ent P1 (fun x => (B x.1)) = h2 := Eq.trans (c1.entL (fun x => (B x))) (rfl)
-  have e3_1 : ent P1 (fun x => (A x.1,B x.1)) = h3 := Eq.trans (c1.entL (fun x => (A x,B x))) (rfl)
+  have e3_1 : ent P1 (fun x => (A x.1, B x.1)) = h3 := Eq.trans (c1.entL (fun x => (A x, B x)))
+      (rfl)
   have e4_1 : ent P1 (fun x => (C x.1)) = h4 := Eq.trans (c1.entL (fun x => (C x))) (rfl)
-  have e5_1 : ent P1 (fun x => (A x.1,C x.1)) = h5 := Eq.trans (c1.entL (fun x => (A x,C x))) (rfl)
-  have e7_1 : ent P1 (fun x => (A x.1,B x.1,C x.1)) = h7 := Eq.trans (c1.entL (fun x => (A x,B x,C x))) (rfl)
-  have e9_1 : ent P1 (fun x => (A x.1,D x.1)) = h9 := Eq.trans (c1.entL (fun x => (A x,D x))) (rfl)
-  have e10_1 : ent P1 (fun x => (B x.1,D x.1)) = h10 := Eq.trans (c1.entL (fun x => (B x,D x))) (rfl)
-  have e11_1 : ent P1 (fun x => (A x.1,B x.1,D x.1)) = h11 := Eq.trans (c1.entL (fun x => (A x,B x,D x))) (rfl)
-  have e12_1 : ent P1 (fun x => (C x.1,D x.1)) = h12 := Eq.trans (c1.entL (fun x => (C x,D x))) (rfl)
-  have e13_1 : ent P1 (fun x => (A x.1,C x.1,D x.1)) = h13 := Eq.trans (c1.entL (fun x => (A x,C x,D x))) (rfl)
-  have e15_1 : ent P1 (fun x => (A x.1,B x.1,C x.1,D x.1)) = h15 := Eq.trans (c1.entL (fun x => (A x,B x,C x,D x))) (rfl)
+  have e5_1 : ent P1 (fun x => (A x.1, C x.1)) = h5 := Eq.trans (c1.entL (fun x => (A x, C x)))
+      (rfl)
+  have e7_1 : ent P1 (fun x => (A x.1, B x.1, C x.1)) = h7 := Eq.trans (c1.entL (fun x => (A x, B x,
+      C x))) (rfl)
+  have e9_1 : ent P1 (fun x => (A x.1, D x.1)) = h9 := Eq.trans (c1.entL (fun x => (A x, D x)))
+      (rfl)
+  have e10_1 : ent P1 (fun x => (B x.1, D x.1)) = h10 := Eq.trans (c1.entL (fun x => (B x, D x)))
+      (rfl)
+  have e11_1 : ent P1 (fun x => (A x.1, B x.1, D x.1)) = h11 := Eq.trans (c1.entL (fun x => (A x,
+      B x, D x))) (rfl)
+  have e12_1 : ent P1 (fun x => (C x.1, D x.1)) = h12 := Eq.trans (c1.entL (fun x => (C x, D x)))
+      (rfl)
+  have e13_1 : ent P1 (fun x => (A x.1, C x.1, D x.1)) = h13 := Eq.trans (c1.entL (fun x => (A x,
+      C x, D x))) (rfl)
+  have e15_1 : ent P1 (fun x => (A x.1, B x.1, C x.1, D x.1)) = h15 := Eq.trans (c1.entL (fun x =>
+      (A x, B x, C x, D x))) (rfl)
   have r0 : h22 + h15 - h6 - h31 = 0 := by
-    have H := c1.ci (f := (fun x => (A x,B x,C x,D x))) (g := (fun x => (A x,B x,C x))) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only) (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
-    have hg : h22 = ent P0 (fun x => (A x,B x,C x)) := by
-      refine Eq.trans ?_ (c1.entR (fun x => (A x,B x,C x)))
+    have H := c1.ci (f := (fun x => (A x, B x, C x, D x))) (g := (fun x => (A x, B x, C x)))
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+        (by intro x _ y _ e; clear * - e; simp only [Prod.mk.injEq] at e ⊢; grind only)
+    have hg : h22 = ent P0 (fun x => (A x, B x, C x)) := by
+      refine Eq.trans ?_ (c1.entR (fun x => (A x, B x, C x)))
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    have hj : h31 = ent P1 (fun x => ((A x.1,B x.1,C x.1,D x.1),(A x.2,B x.2,C x.2))) := by
+    have hj : h31 = ent P1 (fun x => ((A x.1, B x.1, C x.1, D x.1), (A x.2, B x.2, C x.2))) := by
       apply ent_eq_of_equiv; intro x hx y hy
       have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
       clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
-    rw [hg,hj,add_comm]; exact H
+    rw [hg, hj, add_comm]; exact H
   have r1 : h22 - h7 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,B x,C x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, B x, C x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r2 : h20 - h5 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,C x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, C x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
   have r3 : h18 - h3 = 0 := by
     rw [sub_eq_zero]
-    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x,B x))) (rfl))
+    refine Eq.trans ?_ (Eq.trans (c1.entR (fun x => (A x, B x))) (rfl))
     apply ent_eq_of_equiv; intro x hx y hy
     have u := (c1.mem x hx).2.2; have v := (c1.mem y hy).2.2
     clear * - u v; simp only [Prod.mk.injEq] at u v ⊢; grind only
@@ -804,29 +924,30 @@ theorem ek_step (k : ℕ) (hk : 4 ≤ k) (P0 : FinProb Ω) (A : Ω → α) (B : 
   have r88 : 0 ≤ h9 + h17 - h1 - h25 := by
     rw [← e9_1, ← e1_1]
     apply submod_join <;> intro x _ y _ <;> clear * - <;> simp only [Prod.mk.injEq] <;> grind only
-  have result := stepSum k (by exact_mod_cast hk) h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27 h28 h29 h31
+  have result := stepSum k (by exact_mod_cast hk) h1 h2 h3 h4 h5 h6 h7 h9 h10 h11 h12 h13 h15 h16
+      h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27 h28 h29 h31
     r0 r1 r2 r3 r4 r11 r35 r39 r40 r58 r69 r74 r82 r87 r88
-  have f1 : ent P1 (fun x => ((A x.1,A x.2))) = h17 := by
+  have f1 : ent P1 (fun x => ((A x.1, A x.2))) = h17 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]
-  have f2 : ent P1 (fun x => ((B x.1,A x.2))) = h18 := by
+  have f2 : ent P1 (fun x => ((B x.1, A x.2))) = h18 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]
-  have f4 : ent P1 (fun x => ((C x.1,A x.2))) = h20 := by
+  have f4 : ent P1 (fun x => ((C x.1, A x.2))) = h20 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]
-  have f3 : ent P1 (fun x => ((A x.1,A x.2),(B x.1,A x.2))) = h19 := by
+  have f3 : ent P1 (fun x => ((A x.1, A x.2), (B x.1, A x.2))) = h19 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f5 : ent P1 (fun x => ((A x.1,A x.2),(C x.1,A x.2))) = h21 := by
+  have f5 : ent P1 (fun x => ((A x.1, A x.2), (C x.1, A x.2))) = h21 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f6 : ent P1 (fun x => ((B x.1,A x.2),(C x.1,A x.2))) = h22 := by
+  have f6 : ent P1 (fun x => ((B x.1, A x.2), (C x.1, A x.2))) = h22 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f7 : ent P1 (fun x => ((A x.1,A x.2),(B x.1,A x.2),(C x.1,A x.2))) = h23 := by
+  have f7 : ent P1 (fun x => ((A x.1, A x.2), (B x.1, A x.2), (C x.1, A x.2))) = h23 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f9 : ent P1 (fun x => ((A x.1,A x.2),D x.1)) = h25 := by
+  have f9 : ent P1 (fun x => ((A x.1, A x.2), D x.1)) = h25 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f10 : ent P1 (fun x => ((B x.1,A x.2),D x.1)) = h26 := by
+  have f10 : ent P1 (fun x => ((B x.1, A x.2), D x.1)) = h26 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f11 : ent P1 (fun x => ((A x.1,A x.2),(B x.1,A x.2),D x.1)) = h27 := by
+  have f11 : ent P1 (fun x => ((A x.1, A x.2), (B x.1, A x.2), D x.1)) = h27 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
-  have f12 : ent P1 (fun x => ((C x.1,A x.2),D x.1)) = h28 := by
+  have f12 : ent P1 (fun x => ((C x.1, A x.2), D x.1)) = h28 := by
     apply ent_eq_of_equiv; intro x _ y _; clear * -; simp only [Prod.mk.injEq]; grind only
   unfold E
   rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one, f1, f2, f4, f3, f5, f6, f7, f9, f10, f11, f12]
@@ -837,9 +958,10 @@ theorem ek_nonneg (k : ℕ) (hk : 3 ≤ k) (P : FinProb Ω) (A : Ω → α) (B :
   induction k, hk using Nat.le_induction generalizing Ω α β γ P A B C D with
   | base => exact e3_nonneg P A B C D
   | succ k hk ih =>
-    obtain ⟨Q,_,h⟩ := ek_step (k+1) (by omega) P A B C D
+    obtain ⟨Q, _, h⟩ := ek_step (k + 1) (by omega) P A B C D
     exact (ih Q _ _ _ _).trans h
 
 theorem e40_nonneg (P : FinProb Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ) (D : Ω → δ) :
     0 ≤ E 40 P A B C D := ek_nonneg 40 (by decide) P A B C D
+
 end C3b

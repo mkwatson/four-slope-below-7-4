@@ -16,7 +16,7 @@ header-includes:
 
 # Four projections and a common midpoint
 
-**Theorem.** For a finite $G\subset\mathbb R^2$, write $P_f(G)=\{f(x,y):(x,y)\in G\}$ and put
+*Theorem.* For a finite $G\subset\mathbb R^2$, write $P_f(G)=\{f(x,y):(x,y)\in G\}$ and put
 $$
  L_0=|P_{x-y}(G)|,\qquad
  M=\max_{f\in\{x,y,x+y,x+2y\}}|P_f(G)|.
@@ -29,7 +29,7 @@ Sections 1 and 2 give a self-contained proof of the [earlier gain](https://githu
 
 ## 1. Two labels for one pair
 
-The empty case is immediate. Keep one point per difference. Discard ordinates occurring at most $L_0/(2M)$ times. The remaining graph $E$ has size $L\ge L_0/2$, and each remaining ordinate occurs at least $L/(2M)$ times. We prove bounds up to absolute constants, removed at the end of §2. Thus $L<M$ is immediate, and we assume $L\ge M>0$.
+Assume $G$ is nonempty and choose one point above each difference. Discard ordinates occurring at most $L_0/(2M)$ times. The remaining graph $E$ has size $L\ge L_0/2$, with each ordinate occurring at least $L/(2M)$ times. We can afford absolute constants until the Cartesian power argument at the end of §2, so we may also assume $L\ge M>0$.
 
 Put $h=\lfloor L/(2M)\rfloor+1$. Each point on a sum line of size at least $h$ chooses $h$ partners on that line, possibly itself. Smaller lines contain at most $L/2$ points in total, so we have $R\ge L^2/(4M)$ ordered pairs. For $((x,y),(x',z))$ put $d=x-y$, $t'=x'+2z$. Since $x+y=x'+z$,
 $$
@@ -56,7 +56,7 @@ For a shift $u$, let $\rho(u)=|\{a\in P:a-2u\in P\}|$, $Z_k=\{u:k\rho(u)\ge N\}$
 
 Here a link in $P$ means any $(a,u)$ with $a,a-2u\in P$. Take nonempty finite shift sets $U,V$ and a set $D$ of $J>0$ links in $P$ with shifts in $V$. Suppose $sJ\ge N|V|$. Take a set of at least $J|U|/(2r)$ triples $(a,u,v)$ with $(a,v)\in D$, $u\in U$ and $a-2u\in P$. Suppose every triple satisfies $i=v-u\in I$ and $a-2u\in A\subseteq P$. All density parameters are positive.
 
-**Claim.** Put $\ell=8qr^2s^2$. Let $B$ consist of shifts with at least $N/\ell$ starts in $A$ and ends in $P$. Then
+*Claim.* Put $\ell=8qr^2s^2$. Let $B$ consist of shifts with at least $N/\ell$ starts in $A$ and ends in $P$. Then
 $$
  |U||V|W\le 8qr^2s\,|I||B|H. \tag{2}
 $$
@@ -69,13 +69,13 @@ $$
 $$
 there are at most $H$ choices of $(a,y)$ per record. Then $v=(a-c)/2$ and $u=v-i$. This gives at most $J|I||B|H$ choices. Cancelling $J$ proves (2).
 
-**A useful specialization.** Suppose there are at least $J|U|/r$ triples before imposing $i\in I$. Use $A=P$, $I=Z_{2rs}$. For fixed $u,v$, the shift $i$ joins $a-2u$ to $a-2v$. At most $N|U||V|/(2rs)\le J|U|/(2r)$ triples fail this test. By (2) and $z_k\le kN$,
+*A useful specialization.* Suppose there are at least $J|U|/r$ triples before imposing $i\in I$. Use $A=P$, $I=Z_{2rs}$. For fixed $u,v$, the shift $i$ joins $a-2u$ to $a-2v$. At most $N|U||V|/(2rs)\le J|U|/(2r)$ triples fail this test. By (2) and $z_k\le kN$,
 $$
  |U||V|W\le 8qr^2s\,z_{2rs}z_{8qr^2s^2}H
  \le128q^2r^5s^4N^2H. \tag{3}
 $$
 
-**A short proof below $7/4$.** Take $U=V=Z_k$, $r=s=k$ and all $J$ links. Squaring the degrees and summing gives at least $J^2/N\ge Jz_k/k$ triples. The first inequality of (3) iterates. With $K=64q$, start from $z_k\le 2kN$. An estimate
+*A short proof below $7/4$.* Take $U=V=Z_k$, $r=s=k$ and all $J$ links. Squaring the degrees and summing gives at least $J^2/N\ge Jz_k/k$ triples. The first inequality of (3) iterates. With $K=64q$, start from $z_k\le 2kN$. An estimate
 $$
  z_k^d W^n\le K^a(2k)^b N^d H^n
 $$
@@ -87,13 +87,13 @@ $$
 $$
 By (1), $M^2\ll K^{1064}L$, whence $L_0^{4255}\ll M^{7446}$.
 
-**Removing losses.** Any fixed power of $1+\log M$ and any constant disappear on Cartesian powers. Map $n$ points of $G$ to $\sum_{j=1}^n\lambda^j(x_j,y_j)$. Outside finitely many roots of nonzero polynomials all $L_0^n$ distinct difference words remain distinct. Each input image has size at most $M^n$. Take $n$th roots and let $n$ tend to infinity.
+*Removing losses.* Any fixed power of $1+\log M$ and any constant disappear on Cartesian powers. Map $n$ points of $G$ to $\sum_{j=1}^n\lambda^j(x_j,y_j)$. Outside finitely many roots of nonzero polynomials all $L_0^n$ distinct difference words remain distinct. Each input image has size at most $M^n$. Take $n$th roots and let $n$ tend to infinity.
 
 \newpage
 
 ## 3. A stronger pairing
 
-**Cross two links.** Let $Z$ be a nonempty finite set of shifts supporting $J$ links in $P$ with $kJ\ge N|Z|$. We show
+*Cross two links.* Let $Z$ be a nonempty finite set of shifts supporting $J$ links in $P$ with $kJ\ge N|Z|$. We show
 $$
  JL^2\ll NM^2 q^2 z_{64q^2k^2}^2. \tag{4}
 $$
@@ -114,7 +114,7 @@ $$
  L^6\ll q^{15}M^5 z_k^4. \tag{5}
 $$
 
-**Keep the two outputs together.** Start with all $J$ links of $Z=Z_k$. Before exclusions there are at least $J^2/N$ triples $(a,u,v)$ as in §2. Group them by the number of representations of $i=v-u$ in $Z^2$. Keep the largest class of triples with this number in $[d,2d)$ for a power of two $d$. There are $m\ll 1+\log M$ classes since $|Z|\le N^2$. Let $I$ be the retained shifts, so $d|I|\le |Z|^2$.
+*Pairing the outputs.* Start with all $J$ links of $Z=Z_k$. Before exclusions there are at least $J^2/N$ triples $(a,u,v)$ as in §2. Group them by the number of representations of $i=v-u$ in $Z^2$. Keep the largest class of triples with this number in $[d,2d)$ for a power of two $d$. There are $m\ll 1+\log M$ classes since $|Z|\le N^2$. Let $I$ be the retained shifts, so $d|I|\le |Z|^2$.
 
 Let $A$ consist of starts offering at least $|I|/(4mk^2)$ shifts in $I$ into $P$. Discard triples with $a-2u\notin A$. Each start and $i$ allow at most $2d$ triples, so we lose at most $N|Z|^2/(2mk^2)\le J^2/(2mN)$. This leaves at least $J|Z|/(2mk)$ triples. Apply (2) with $r=mk$, $s=k$. Its output $B$ has at least $N|B|/(8qm^2k^4)$ links starting in $A$. For each such link at least $|I|/(4mk^2)$ first shifts are available by definition of $A$. Thus (3) applies to $I,B$ with $r=4mk^2$, $s=8qm^2k^4$. Multiplying (2) by the last bound in (3) and cancelling $|I||B|$ gives
 $$

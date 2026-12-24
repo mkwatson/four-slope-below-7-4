@@ -8,7 +8,7 @@ $$
 $$
 respectively. Put $M_4=\max(X,Y,S,T)$. The constant $C_{3c}$ is the infimum of the exponents $r$ for which $D\le M_4^r$ for all such sets with $M_4>1$.
 
-**Theorem 1 (3c, PROVED).** For every finite $E\subseteq\mathbb R^2$,
+*Theorem 1 (3c).* For every finite $E\subseteq\mathbb R^2$,
 $$
 D^{2553}\le X^{1298}Y^{1255}S^{1271}T^{642}\le M_4^{4466}.
 $$
@@ -26,13 +26,13 @@ The main Lean theorem is [`KatzTao.Double.four_slope`](KatzTao/Double.lean). The
 
 The exponent $7/4$ is due to [Katz and Tao](https://doi.org/10.4310/MRL.1999.v6.n6.a3). As in the [earlier counting argument](PROOF.md), select one point per difference and pair points of equal sum. Each pair gives two labels with midpoint equal to the first difference. We study couplings of their marginal laws.
 
-The triangle in Section 3 gives two edges from a single crossing. After seven crossings we have eight edges left to pair. Section 4 explains how to make each pairing cheaper. We draw two triples independently given a displacement and an endpoint. The resulting collision has two outputs. Counting the entropy of the full sample twice lets us use the displacement of one output and the endpoints of the other. Exchangeability cancels a pair of terms that would otherwise have to be estimated separately.
+Seven applications of the crossing in §3 leave eight edges to pair. The saving comes at the pairing step. Draw two independent triples conditional on a displacement and an endpoint. We count the entropy of the full sample twice, using the displacement of one output and the endpoints of the other. Exchangeability then cancels two terms that would otherwise require separate estimates.
 
-**PROVED.** The proof of Theorem 1 uses Shannon inequalities on the extended law and the identities of a conditional copy. Section 6 gives the sharp exponents for three successive systems of scalar rules. Sections 7 and 8 treat three projections, Section 9 treats integer sumsets and Section 10 treats six projections.
+For Theorem 1 we need only Shannon inequalities on the extended law and the identities of a conditional copy. Section 6 gives the sharp exponents for three successive systems of scalar rules. Sections 7 and 8 treat three projections, Section 9 treats integer sumsets and Section 10 treats six projections.
 
 The three-projection proof uses non-Shannon inequalities. These already occur in work on 3a by [Kleinwaks](https://github.com/kleinwaks/sum-difference) and on 3b by [Tomar](https://www.mefyi.com/papers/sum-difference-exponents/sum-difference-exponents.pdf) and the [C3bRecord contributors](https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125/tree/f1fde600a40895638dd1fa5d4051adcf8f8f33b1). Here we vary the coefficients in one of the two inequalities used in the seven-vertex argument.
 
-**NUMERICAL.** The four-slope exponent drops from $1.749405772496$ to $1.749314531923$. The gain for three projections over the preceding bound in Section 7 is about $3.52\times10^{-10}$.
+Numerically, the four-slope exponent drops from $1.749405772496$ to $1.749314531923$. The gain for three projections over the preceding bound in Section 7 is about $3.52\times10^{-10}$.
 
 ### Entropy conventions
 
@@ -100,7 +100,7 @@ x+y\in\mathcal B\ \Longrightarrow\ y>2r-l
 $$
 on the support. Put $\eta=\Pr(y\le r)^2\Pr(x+y\in\mathcal B)$. We may always take $\mathcal B$ empty.
 
-**Lemma 2 (crossing).** Let $P=(a,c)$ have marginals $A,C$, where $H(c)\le n$. There are edges $I,G$ with marginals $(B,C),(A,B)$ respectively such that, writing $R_P=h_P+3q+\alpha-\beta+t_G$,
+*Lemma 2 (crossing).* Let $P=(a,c)$ have marginals $A,C$, where $H(c)\le n$. There are edges $I,G$ with marginals $(B,C),(A,B)$ respectively such that, writing $R_P=h_P+3q+\alpha-\beta+t_G$,
 $$
 \begin{aligned}
 t_G&\le2t_P+2q, & 2h_G+\eta&\le R_P,\\
@@ -364,7 +364,9 @@ This proves the strict estimate by (10). See [`Double.strict_entropy` and `Doubl
 
 ## 6. The limits of the crossing rules
 
-### The one-edge calculation (PROVED)
+The original counting proofs give $2140/1223$ and $7446/4255$. In the entropy argument, keeping one edge gives $1489/851$. Keeping both outputs gives $5250/3001$, and charging all sides of the triangle gives $5152/2945$. The optimality statements below concern the indicated rules only and give no lower bound on $C_{3c}$.
+
+### The one-edge calculation
 
 Apply the first line of (5) twice with empty deletions, beginning with the edge in (3). The successive costs are at most $q,4q,10q$. Write $h_0,h_1,h_2$ for the respective deficits. Since $n-2\ell+\alpha+\sigma=q+\alpha-\beta$, (5) gives
 $$
@@ -426,7 +428,7 @@ z(t+u)+z(2t+2u+q)&\ge z(t)+z(u)+2m-\ell-2t-u-q.
 \tag{11}
 $$
 
-**Theorem 2 (PROVED).** In either class, $\ell\le r m$ holds in every model if and only if $r\ge1489/851$. See [`Barrier.optimal`](KatzTao/Barrier.lean) and [`Barrier.optimal_full`](KatzTao/Closure.lean).
+*Theorem 2.* In either class, $\ell\le r m$ holds in every model if and only if $r\ge1489/851$. See [`Barrier.optimal`](KatzTao/Barrier.lean) and [`Barrier.optimal_full`](KatzTao/Closure.lean).
 
 *Proof.* The preceding calculation of $1489/851$ uses just the first set of rules, giving $851\ell\le1489m$ by [`Barrier.bound`](KatzTao/Barrier.lean). For the converse take
 $$
@@ -479,7 +481,7 @@ Both are nonnegative. This verifies [`Barrier.counts` and `Barrier.full`](KatzTa
 
 ### The inequality outside the closure
 
-**PROVED.** Set all four entropy bounds equal to $m$. Apply the second line of (5) to the initial edge and discard $\eta$. Since $t_F\le q$ and $h_F\le n-m+q$, [`Flow.seed_split`](KatzTao/Tree.lean) gives two states satisfying
+Set all four entropy bounds equal to $m$. Apply the second line of (5) to the initial edge and discard $\eta$. Since $t_F\le q$ and $h_F\le n-m+q$, [`Flow.seed_split`](KatzTao/Tree.lean) gives two states satisfying
 $$
 t_I\le2q,\qquad t_G\le4q,\qquad h_I+h_G\le n-m+8q.
 $$
@@ -505,7 +507,7 @@ u+v+\varepsilon&\le d+3q+a+i.
 $$
 These are the three lines of (5) at equal input bounds. Every [cut loss](KatzTao/Triangle.lean) is in $[0,1]$. We first fix a credit $\varepsilon$ in this interval.
 
-**Optimality theorem (PROVED).** There exists a constant $K$ such that $\ell\le rm+K$ in every such model if and only if $r\ge5152/2945$. The equivalence persists if the same model must allow every credit in $[0,1]$, so one may choose it afresh at each crossing. See [`Barrier.Triangle.optimal` and `simultaneous`](KatzTao/Model.lean).
+*Optimality theorem.* There exists a constant $K$ such that $\ell\le rm+K$ in every such model if and only if $r\ge5152/2945$. The equivalence persists if the same model must allow every credit in $[0,1]$, so one may choose it afresh at each crossing. See [`Barrier.Triangle.optimal` and `simultaneous`](KatzTao/Model.lean).
 
 *Proof.* Using only (7) at the seven pairings in Section 5 gives $2945\ell+14\varepsilon\le5152m$ by [`Barrier.Triangle.bound`](KatzTao/Limit.lean). To see sharpness take any real $c\ge1$ and put
 $$
@@ -535,7 +537,7 @@ Finally $\ell-rm=(10304-5890r)c+2r-5$ is unbounded as $c$ grows whenever $r<5152
 
 ### Both estimates on the same outputs
 
-**PROVED.** Keep all the ordered crossing rules for every credit in $[0,1]$. When pairing two states, require the same outputs in (7) and (7a). Then $\ell\le rm+K$ holds for some uniform $K$ exactly when $r\ge4466/2553$. This remains true after imposing the individual information inequalities described below. See [`Barrier.Joint.optimal`](KatzTao/JointBarrier.lean).
+Keep all the ordered crossing rules for every credit in $[0,1]$. When pairing two states, require the same outputs in (7) and (7a). Then $\ell\le rm+K$ holds for some uniform $K$ exactly when $r\ge4466/2553$. This remains true after imposing the individual information inequalities described below. See [`Barrier.Joint.optimal`](KatzTao/JointBarrier.lean).
 
 *Proof.* The calculation in Section 5 gives $2553\ell+14\varepsilon\le4466m$. Conversely, let $c\ge1$ and put
 $$
@@ -572,7 +574,7 @@ p=\frac{5435582}{2985125},\qquad
 \gamma=\frac{623574}{2985125},\qquad p_0=1.820887.
 $$
 
-**Three-projection bound (PROVED).** With no hypothesis on a fourth projection,
+*Three-projection bound.* With no hypothesis on a fourth projection,
 $$
 D^{48908630875}\le M^{89057199778},\qquad
 C_{3b}\le\frac{89057199778}{48908630875}<\frac{516329538}{283559003}<p.
@@ -608,11 +610,11 @@ $$
 \frac{89057199778}{48908630875}<\frac{1401761357}{769822417}<\frac{516329538}{283559003}.
 $$
 
-**NUMERICAL.** The first fraction is approximately $1.820889241525$ and the last $1.820889241877$.
+The first fraction is approximately $1.820889241525$ and the last $1.820889241877$.
 
 ### The earlier change of two coefficients
 
-**PROVED.** The preceding estimate was
+The preceding estimate was
 $$
 D^{283559003}\le M^{516329538},\qquad
 C_{3b}\le\frac{516329538}{283559003}<p.
@@ -638,7 +640,7 @@ Add the inequality with $x,y$ interchanged and divide by six. The support condit
 
 The previous certificate remains useful at small scales. It gives the following estimate at $p$, with a correction large enough to reach $p_0$ on the indicated range.
 
-**Theorem 3 (PROVED).** If $E$ is nonempty, put $U=M^p$ and $r=M^2/U$. Then
+*Theorem 3.* If $E$ is nonempty, put $U=M^p$ and $r=M^2/U$. Then
 $$
 D+\gamma M(\log r-1+1/r)\le U.
 \tag{13}
@@ -710,7 +712,7 @@ Combining Lemma 6 with (13) proves the finite-range assertion for $M\ge2$ by mon
 
 ## 8. Three real projections (3b)
 
-**PROVED, conditional on the fourth projection.** Let $E\subseteq\mathbb R^2$ be finite and $M\ge\max(X,Y,S)$ an integer. If $T^{250}\le M^{321}$, then
+*With a fourth projection.* Let $E\subseteq\mathbb R^2$ be finite and $M\ge\max(X,Y,S)$ an integer. If $T^{250}\le M^{321}$, then
 $$
 D^{736250}\le M^{1340540}.
 $$
@@ -718,7 +720,7 @@ Indeed the triangle bound in Section 5 gives $D^{2945}\le M^{4412}T^{740}$. Rais
 
 ### Missing triples without a fourth projection
 
-**PROVED.** Keep $p,\gamma,U,r$ from Section 7 and put $\rho=267387/2985125$. Let $N$ be the number of distinct triples $(c,s,b')$ for which there exist $a,b,a',z$ with
+Keep $p,\gamma,U,r$ from Section 7 and put $\rho=267387/2985125$. Let $N$ be the number of distinct triples $(c,s,b')$ for which there exist $a,b,a',z$ with
 $$
 (a,b),(a,c),(a',b'),(a',z)\in E,\qquad s=a+b,\qquad s-c=a'+b'-z.
 $$
@@ -755,7 +757,7 @@ To keep both corrections, use (15) and $\log N\le3\log M-(1-N/M^3)$ instead. Thi
 
 It remains to count the missing triples. If $Y<M$ or $S<M$, then $N\le(M-1)M^2$ suffices. Otherwise take $Y=S=M$, with $M>1$ since $M=1$ is immediate. Let $c_-,c_+$ be the extreme ordinates and $s_-,s_+$ the extreme sums. At $(c,s)=(c_+,s_-)$, the value $s-c$ is minimal, so $z=c_+$ and $a'+b'=s_-$. Since $(a',z)\in E$, we have $a'\le s_+-c_+$. At $(c_-,s_+)$ we get $a'+b'=s_+$ and $a'\ge s_+-c_+$ because $b'\le c_+$. At either corner $a'$ determines $b'$. The two ranges share at most one abscissa, giving at most $X+1\le M+1$ choices across the two corners together. This deletes at least $M-1$ of the $M^3$ possible triples, as in [`Ordered.corners`](KatzTao/Box.lean). This proves the earlier finite estimate at $p$.
 
-For the tilted power inequality omit the same two rows, now of weight $76197807$ each. By [`C3b.Tilt.certificate_join`](KatzTao/Record/Certificate.lean),
+For the tilted bound, omit the same rows of weight $76197807$ each. By [`C3b.Tilt.certificate_join`](KatzTao/Record/Certificate.lean),
 $$
 \begin{aligned}
 850677009\log D\le{}&584018742H(a)+76205502H(b)+304768713H(s)\\
@@ -766,7 +768,7 @@ Use $H(b,c)\le2\log Y$ and $J\le\log N$, then divide by three and exponentiate. 
 
 ## 9. Integer sumsets (3a, 3d and 3e)
 
-**PROVED.** For nonempty finite $A,B,C\subset\mathbb Z$ write $a,b,c$ for their sizes, $D=|A-B|$ and $S=|A+B|$. Then
+For nonempty finite $A,B,C\subset\mathbb Z$ write $a,b,c$ for their sizes, $D=|A-B|$ and $S=|A+B|$. Then
 $$
 ab+(D+c)(c-1)\le |A+C|\,|B+C|.
 $$
@@ -794,7 +796,7 @@ In fact $D\le ab\le Sb$ gives the first inequality. The triangle estimate implie
 
 ### Growth and fivefold sums
 
-**PROVED.** Write $kB$ for the sumset of $k$ copies of $B$. For $k\ge1$ we have
+Write $kB$ for the sumset of $k$ copies of $B$. For $k\ge1$ we have
 $$
 a^{k-1}(|kB|+a-1)\le S^k,\qquad D^{10}\le S^{10}b^5|5B|.
 $$
@@ -820,7 +822,7 @@ The middle range remains open here. This gives no new unrestricted exponent for 
 
 ### Two finite corrections
 
-**PROVED.** Now put $S=|A+A|$ and $D=|A-A|$. Taking $B=-A$ and $k=2$ in the growth estimate gives [`Integer.normalized`](KatzTao/OrderedGrowth.lean) for 3d,
+Now put $S=|A+A|$ and $D=|A-A|$. Taking $B=-A$ and $k=2$ in the growth estimate gives [`Integer.normalized`](KatzTao/OrderedGrowth.lean) for 3d,
 $$
 a(S+a-1)\le D^2.
 $$
@@ -830,9 +832,11 @@ D^2(D+3a)\le S^4.
 $$
 The two corrections are strict for $a>1$ at the exponents $2$ and $4/3$, respectively.
 
+The middle range in the two-set question remains open here.
+
 ## 10. Six projections
 
-**PROVED.** Let $E$ be a finite subset of $V\times V$ for a real vector space $V$. Let $b,s$ be nonzero real numbers. If the six forms
+Let $E$ be a finite subset of $V\times V$ for a real vector space $V$. Let $b,s$ be nonzero real numbers. If the six forms
 $$
 x,\quad y,\quad (1-b)x-y,\quad (1+b)x-y,\quad bx+sy,\quad bx-sy
 $$
@@ -840,7 +844,7 @@ each take at most $M$ values, the number $D$ of differences satisfies
 $$
 D^{44013}\le M^{77018},\qquad \frac{77018}{44013}<\frac{322306}{184183}.
 $$
-For $b=1$ the third form is redundant. See [`Six.six_vector`, `six_slope` and `five_slope`](KatzTao/Six.lean) and the [earlier counting bound](KatzTao/Slopes.lean).
+For $b=1$ the third form is redundant. When $b=3$ and $s=5$, the slopes are $0,\infty,1/2,-1/4,5/3,-5/3$ in the convention of [Katz and Tao, Theorem 3.3](https://arxiv.org/pdf/math/0102135#page=4). See [`Six.six_vector`, `six_slope` and `five_slope`](KatzTao/Six.lean) and the [earlier counting bound](KatzTao/Slopes.lean).
 
 *Proof.* A linear functional separating the finitely many differences preserves $D$ and can only decrease each input count. Indeed, the excluded functionals form a finite union of proper hyperplanes. Work on the line and assume $E$ nonempty. On a uniform transversal put $d=x-y$, $X=bx$, $Z=sy$, $\ell=\log D$, $m=\log M$. Copy over $X$, writing $Z'$ for the second ordinate after scaling. The two differences in the copy have joint entropy $2\ell-H(X)\ge2\ell-m$.
 
@@ -945,7 +949,7 @@ To verify the identity subtract $(k^2+2k-2)[22,15]=0$ from the right side and re
 
 ### Changing two coefficients
 
-**PROVED.** In the mask notation define $A_0=1076/285$, $B_0=8/95$ and
+In the mask notation define $A_0=1076/285$, $B_0=8/95$ and
 $$
 T_k=E_k+A_0[5,6]-B_0[3,6].
 $$
@@ -987,7 +991,7 @@ respectively. All are positive for $k\ge4$. For the mask check subtract $(k^2+2k
 
 ### Zhang–Yeung and two copy rules
 
-**PROVED.** Write $I(A;B\mid C)=H(A,C)+H(B,C)-H(C)-H(A,B,C)$ and omit the condition when it is constant. For a vector $v=(k,i,j,r)$ put
+Write $I(A;B\mid C)=H(A,C)+H(B,C)-H(C)-H(A,B,C)$ and omit the condition when it is constant. For a vector $v=(k,i,j,r)$ put
 $$
 \begin{aligned}
 \Delta&=I(A;B\mid C)+I(A;B\mid D)+I(C;D)-I(A;B),\\
@@ -1155,7 +1159,7 @@ For the subgroup operations one may use integer row reduction. In each successiv
 
 ### Weights for the tilted bound
 
-**PROVED.** Keep the words and the rows in the table, with row 7 still omitted. Multiply every displayed weight by $285$, then add the indicated correction to each row listed below. Unlisted rows receive no correction.
+With the same words and rows, still omitting row 7, multiply each displayed weight by $285$. Add the following corrections, leaving unlisted rows unchanged.
 $$
 \begin{array}{r|l@{\qquad}r|l}
 \text{change}&\text{rows}&\text{change}&\text{rows}\\ \hline
@@ -1178,7 +1182,7 @@ This is [`C3b.Tilt.certificate_pair`](KatzTao/Record/Certificate.lean). Using $H
 
 ### Weights for the two exchanges
 
-**PROVED.** Suppose $v=(k,i,j,r)$ is valid, $0\le13r\le k\le j$ and $0\le i\le2j$. Keep the same words. Use the weights below in place of the original weights, with row 7 omitted as before. Row 55 means $E_3(dc,da,ud,n)$. Add $52P_v(d,u,o,a)$ as row 56.
+Suppose $v=(k,i,j,r)$ is valid, $0\le13r\le k\le j$ and $0\le i\le2j$. Keep the same words. Use the weights below in place of the original weights, with row 7 omitted as before. Row 55 means $E_3(dc,da,ud,n)$. Add $52P_v(d,u,o,a)$ as row 56.
 
 ```
 weight                 rows
