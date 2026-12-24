@@ -1826,37 +1826,50 @@ theorem certificate (P : FinProb Ω) (X Y : Ω → G) (h : DiffInj P X Y) :
     (z := fun _ => (0 : G)) (fun _ _ _ _ _ => rfl) (fun _ _ _ _ _ => rfl)
   rw [ht.entL Y,ht.entR Y,ent_const] at hs
   linarith only [hs,hc]
-namespace Tilt
 
-/-! The same seven vertices with the asymmetric cut in row 56.
-The old rows, including the three conditional independence identities,
-are used without modification. -/
-private lemma cutTilt (x y z w : Flat) (k : ℕ) (hk : 3 ≤ k) :
-    0 ≤ tilt k (H_flat P q x) (H_flat P q y) (H_flat P q z)
+namespace Cuts
+
+/-! Keep the coefficients of row 56 symbolic throughout the seven-vertex
+certificate. Variables i and j here are the second and third coefficients.
+Each assumption below guarantees a nonnegative row multiplier. -/
+set_option maxHeartbeats 40000000
+variable {k i j r : ℝ}
+
+structure Admissible (k i j r : ℝ) : Prop where
+  valid : Valid.{u} k i j r
+  last : 0 ≤ r
+  large : 13*r ≤ k
+  left : 0 ≤ i
+  right : k ≤ j
+  balance : i ≤ 2*j
+
+private lemma cutForm (x y z w : Flat) (valid : Valid.{u} k i j r) :
+    0 ≤ form k i j r (H_flat P q x) (H_flat P q y) (H_flat P q z)
       (H_flat P q (x ++ y)) (H_flat P q (x ++ z)) (H_flat P q (y ++ z))
       (H_flat P q (x ++ (y ++ z))) (H_flat P q (x ++ w)) (H_flat P q (y ++ w))
       (H_flat P q (x ++ (y ++ w))) (H_flat P q (z ++ w)) := by
-  have h := valid k hk P (obs q x) (obs q y) (obs q z) (obs q w)
-  unfold T at h
+  have h := valid P (obs q x) (obs q y) (obs q z) (obs q w)
+  unfold value at h
   simp only [pair,triple] at h
   exact h
 
-private lemma tilted56 (H : Q7 P q) :
-    0 ≤ tilt 40 (H_flat P q [(1,0,0,0,0)]) (H_flat P q [(1,0,0,0,0)]) (H_flat P q [(0,0,1,0,1)]) (H_flat P q
+private lemma form56 (v : Valid.{u} k i j r) (H : Q7 P q) :
+    0 ≤ form k i j r (H_flat P q [(1,0,0,0,0)]) (H_flat P q [(1,0,0,0,0)]) (H_flat P q [(0,0,1,0,1)]) (H_flat P q
       [(1,0,0,0,1),(0,0,0,1,0)]) (H_flat P q [(0,0,1,0,1),(0,0,0,1,0)]) (H_flat P q [(1,0,0,0,1),(1,0,1,0,0)])
       (H_flat P q [(1,0,0,0,1),(0,0,0,1,0),(1,0,1,0,0)]) (H_flat P q [(1,0,0,0,1),(0,0,0,1,0)]) (H_flat P q
       [(1,0,0,0,1),(1,0,0,0,0)]) (H_flat P q [(0,0,0,1,0),(1,0,0,0,0),(1,0,0,0,1),(0,0,0,1,0)]) (H_flat P q
       [(0,0,1,0,1),(1,0,0,0,1)]) := by
-  have h : 0 ≤ tilt 40 (H_flat P q [(0,0,0,1,0)]) (H_flat P q [(1,0,0,0,1)]) (H_flat P q [(0,0,1,0,-1)]) (H_flat P
+  have h : 0 ≤ form k i j r (H_flat P q [(0,0,0,1,0)]) (H_flat P q [(1,0,0,0,1)]) (H_flat P q [(0,0,1,0,-1)]) (H_flat P
     q [(0,0,0,1,0),(1,0,0,0,1)]) (H_flat P q [(0,0,0,1,0),(0,0,1,0,-1)]) (H_flat P q [(1,0,0,0,1),(0,0,1,0,-1)])
     (H_flat P q [(0,0,0,1,0),(1,0,0,0,1),(0,0,1,0,-1)]) (H_flat P q [(0,0,0,1,0),(1,0,0,0,0)]) (H_flat P q
     [(1,0,0,0,1),(1,0,0,0,0)]) (H_flat P q [(0,0,0,1,0),(1,0,0,0,1),(1,0,0,0,0)]) (H_flat P q
     [(0,0,1,0,-1),(1,0,0,0,0)]) := by
-    exact cutTilt _ _ _ _ 40 (by decide)
+    exact cutForm _ _ _ _ v
   rw [n17 H, n15 H, n147 H, n148, n149 H, n150, n151, n101 H, n152, n57 H] at h
   exact h
 
-private theorem combine_join (h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h22 h25 h28 h29 h30 h31 h34 h35 h36 h37
+private theorem combine_join (hr : 0 ≤ r) (hk : 13*r ≤ k) (hi : 0 ≤ i) (hj : k ≤ j) (hb : i ≤ 2*j)
+    (h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h22 h25 h28 h29 h30 h31 h34 h35 h36 h37
   h38 h39 h40 h41 h42 h44 h45 h46 h47 h49 h51 h54 h56 h58 h59 h64 h65 h66 h70 h76 h77 h78 h79 h81 h83 h87 h88 h89
   h91 h94 h95 h97 h103 h112 h117 h127 h128 h132 h133 h134 h136 h141 : ℝ) (empty : h0 = 0)
     (r0 : h4 + h4 - h1 - h6 = 0)
@@ -1912,31 +1925,49 @@ private theorem combine_join (h0 h1 h2 h3 h4 h6 h9 h10 h13 h14 h16 h18 h20 h21 h
     (r53 : 0 ≤ h136 - h134)
     (r54 : 0 ≤ h133 + h132 - h94 - h14)
     (r55 : 0 ≤ poly 3 h4 h46 h46 h49 h49 h141 h47 h44 h117 h47 h47)
-    (r56 : 0 ≤ tilt 40 h1 h1 h21 h46 h45 h20 h117 h46 h58 h141 h22)
-    : 850677009 * h4 ≤ 584018742 * h1 + 76205502 * h2 + 304768713 * h3 + 177701118 * h9 +
-      76197807 * (h25 + h6 - h31) := by
-  unfold tilt at r56
-  unfold poly at r55 r56
+    (r56 : 0 ≤ form k i j r h1 h1 h21 h46 h45 h20 h117 h46 h58 h141 h22)
+    : (3211*k+3484*j+3289*r) * h4 ≤ (2202*k+2392*j+2262*r) * h1 + (290*k+312*j+286*r) * h2 + (1155*k+1248*j+1157*r) * h3 + (666*k+728*j+702*r) * h9 +
+      (289*k+312*j+299*r) * (h25 + h6 - h31) := by
+  have kp : 0 ≤ k := by linarith only [hr,hk]
+  have jp : 0 ≤ j := kp.trans hj
+  have w1 : 0 ≤ k-13*r := sub_nonneg.mpr hk
+  have w2 : 0 ≤ 52*j-12*k := by linarith only [kp,hj]
+  have w3 : 0 ≤ 89*k-52*i+104*j+143*r := by linarith only [kp,hr,hb]
+  unfold form at r56
+  unfold poly at r55
   linear_combination
-    418488641 * r0 + 177724203 * r1 + 76782912 * r2 + 30780 * r3 + 152395614 * r4
-    + 38057151 * r5 + 25328019 * r6 + 38087361 * r9 + 38087361 * r10 + 15390 * r12
-    + 76197807 * r13 + 7695 * r14 + 7695 * r15 + 24937484 * r16 + 11999532 * r17
-    + 75628092 * r18 + 569715 * r19 + 15390 * r20 + 13134487 * r21 + 23085 * r22
-    + 25320324 * r23 + 569715 * r24 + 7695 * r25 + 76197807 * r26 + 38087361 * r27
-    + 13134487 * r28 + 63032540 * r29 + 7695 * r30 + 23085 * r31 + 7695 * r32
-    + 7695 * r33 + 7695 * r34 + 38087361 * r35 + 38087361 * r36 + 24800684 * r37
-    + 7695 * r38 + 24743484 * r39 + 13134487 * r40 + 23085 * r41 + 13134487 * r42
-    + 7695 * r43 + 24800684 * r44 + 63032540 * r45 + 577410 * r46 + 13134487 * r47
-    + 7695 * r48 + 38087361 * r49 + 24800684 * r50 + 24800684 * r51 + 13134487 * r52
-    + 13134487 * r53 + 24800684 * r54 + 45600 * r55 + 14820 * r56 - 368214873 * empty
+    (1535*k+52*i+1664*j+1521*r) * (r0)
+    + (669*k+728*j+663*r) * (r1)
+    + (340*k+312*j+312*r) * (r2)
+    + (4*(k-13*r)) * (r3)
+    + (578*k+624*j+598*r) * (r4)
+    + (141*k+156*j+143*r) * (r5)
+    + (89*k+104*j+143*r) * (r6)
+    + (143*k+156*j+169*r) * (r9 + r10 + r27 + r35 + r36 + r49)
+    + (2*(k-13*r)) * (r12 + r20)
+    + (289*k+312*j+299*r) * (r13 + r26)
+    + (k-13*r) * (r14 + r15 + r25 + r30 + r32 + r33 + r34 + r38 + r43 + r48)
+    + (52*k+52*i+52*j+52*r) * (r16)
+    + (52*j-12*k) * (r17)
+    + (240*k+312*j+260*r) * (r18)
+    + (49*k+39*r) * (r19 + r24)
+    + (89*k-52*i+104*j+143*r) * (r21 + r28 + r40 + r42 + r47 + r52 + r53)
+    + (3*(k-13*r)) * (r22 + r31 + r41)
+    + (88*k+104*j+156*r) * (r23)
+    + (196*k+52*i+208*j+208*r) * (r29 + r45)
+    + (40*k+52*i+52*j+52*r) * (r37 + r44 + r50 + r51 + r54)
+    + (40*k+104*j+52*r) * (r39)
+    + (50*k+26*r) * (r46)
+    + (4*k) * (r55)
+    + 52 * r56 - (1391*k+1508*j+1417*r) * empty
 
-private theorem q7_join (H : Q7 P q) :
-    850677009 * H_flat P q [(1,0,0,0,0),(0,1,0,0,0)] ≤
-    584018742 * H_flat P q [(1,0,0,0,0)] + 76205502 * H_flat P q [(0,1,0,0,0)] +
-    304768713 * H_flat P q [(1,1,0,0,0)] + 177701118 * H_flat P q [(0,1,0,0,0),(0,0,1,0,0)] +
-    76197807 * (H_flat P q [(0,0,1,0,0),(1,1,0,0,0)] +
+private theorem q7_join (v : Admissible.{u} k i j r) (H : Q7 P q) :
+    (3211*k+3484*j+3289*r) * H_flat P q [(1,0,0,0,0),(0,1,0,0,0)] ≤
+    (2202*k+2392*j+2262*r) * H_flat P q [(1,0,0,0,0)] + (290*k+312*j+286*r) * H_flat P q [(0,1,0,0,0)] +
+    (1155*k+1248*j+1157*r) * H_flat P q [(1,1,0,0,0)] + (666*k+728*j+702*r) * H_flat P q [(0,1,0,0,0),(0,0,1,0,0)] +
+    (289*k+312*j+299*r) * (H_flat P q [(0,0,1,0,0),(1,1,0,0,0)] +
       H_flat P q [(1,0,0,0,0),(0,1,0,0,0),(1,0,0,0,0),(0,0,1,0,0)] - H_flat P q [(1,1,-1,0,0)]) := by
-  exact combine_join
+  exact combine_join v.last v.large v.left v.right v.balance
     (H_flat P q [])
     (H_flat P q [(1,0,0,0,0)])
     (H_flat P q [(0,1,0,0,0)])
@@ -2016,7 +2047,106 @@ private theorem q7_join (H : Q7 P q) :
     (row40 H) (row41 H) (row42 H) (row43 H) (row44 H)
     (row45 H) (row46 H) (row47 H) (row48 H) (row49 H)
     (row50 H) (row51 H) (row52 H) (row53 H) (row54 H)
-    (row55 H) (tilted56 H)
+    (row55 H) (form56 v.valid H)
+
+/-- Keep rows 7, 8 and 11 for a second conditional copy. -/
+theorem transfer (v : Admissible.{u} k i j r) (P : FinProb Ω) (X Y : Ω → G) (h : DiffInj P X Y) :
+    ∃ T, Copy P X T ∧
+    (3211*k+3484*j+3289*r) * ent P (fun i => (X i,Y i)) ≤ (2202*k+2392*j+2262*r) * ent P X + (290*k+312*j+286*r) * ent P Y +
+    (1155*k+1248*j+1157*r) * ent P (fun i => X i + Y i) + (666*k+728*j+702*r) * ent T (fun i => (Y i.1,Y i.2)) +
+      (289*k+312*j+299*r) * (ent T (fun i => (Y i.2,X i.1 + Y i.1)) +
+        ent T (fun i => (X i.1 + Y i.1 - Y i.2,Y i.1)) -
+        ent T (fun i => X i.1 + Y i.1 - Y i.2)) := by
+  obtain ⟨R,q,H,law,T,ht,law'⟩ := exists_Q7ABC P X Y h
+  have xy : H_flat R q [(1,0,0,0,0),(0,1,0,0,0)] = ent P (fun i => (X i,Y i)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law law)
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have x : H_flat R q [(1,0,0,0,0)] = ent P X := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map Prod.fst))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have y : H_flat R q [(0,1,0,0,0)] = ent P Y := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map Prod.snd))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have s : H_flat R q [(1,1,0,0,0)] = ent P (fun i => X i + Y i) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map (fun p => p.1 + p.2)))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have yy : H_flat R q [(0,1,0,0,0),(0,0,1,0,0)] = ent T (fun i => (Y i.1,Y i.2)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map Prod.snd))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have cs : H_flat R q [(0,0,1,0,0),(1,1,0,0,0)] =
+      ent T (fun i => (Y i.2,X i.1 + Y i.1)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map (fun p => (p.2.2,p.1+p.2.1))))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have label : H_flat R q [(1,1,-1,0,0)] = ent T (fun i => X i.1 + Y i.1 - Y i.2) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map (fun p => p.1+p.2.1-p.2.2)))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval,sub_eq_add_neg]
+  have code : H_flat R q [(1,0,0,0,0),(0,1,0,0,0),(1,0,0,0,0),(0,0,1,0,0)] =
+      ent T (fun i => (X i.1 + Y i.1 - Y i.2,Y i.1)) := by
+    rw [← n32 H]
+    refine Eq.trans ?_ (ent_eq_of_same_law (law'.map (fun p => (p.1+p.2.1-p.2.2,p.2.1))))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval,sub_eq_add_neg]
+  refine ⟨T,ht,?_⟩
+  rw [← xy,← x,← y,← s,← yy,← cs,← label,← code]
+  exact q7_join v H
+
+
+/-- The ordinary seven-vertex estimate, with the three reserved rows restored. -/
+theorem graph (v : Admissible.{u} k i j r) (P : FinProb Ω) (X Y : Ω → G)
+    (h : DiffInj P X Y) :
+    (3211*k+3484*j+3289*r) * ent P (fun t => (X t,Y t)) ≤
+    (2202*k+2392*j+2262*r) * ent P X + (2200*k+2392*j+2288*r) * ent P Y +
+    (1444*k+1560*j+1456*r) * ent P (fun t => X t+Y t) := by
+  obtain ⟨Q,f,H,law,_,_,_⟩ := exists_Q7A P X Y h
+  have a := row8 H
+  have b := row11 H
+  have c := q7_join v H
+  have y2 : 0 ≤ H_flat Q f [(0,1,0,0,0)] + H_flat Q f [(0,1,0,0,0)] -
+      H_flat Q f [] - H_flat Q f [(0,1,0,0,0),(0,0,1,0,0)] := by
+    have y' : 0 ≤ H_flat Q f [(0,1,0,0,0)] + H_flat Q f [(0,0,1,0,0)] -
+        H_flat Q f [] - H_flat Q f [(0,1,0,0,0),(0,0,1,0,0)] :=
+      subRow _ _ _ (span (x := [(0,1,0,0,0)]) (y := []) [] rfl)
+        (span (x := [(0,0,1,0,0)]) (y := []) [] rfl)
+    rwa [n23 H] at y'
+  rw [show H_flat Q f [] = 0 from ent_const ([] : List G)] at a b y2
+  have xy : H_flat Q f [(1,0,0,0,0),(0,1,0,0,0)] = ent P (fun i => (X i,Y i)) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law law)
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have x : H_flat Q f [(1,0,0,0,0)] = ent P X := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map Prod.fst))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have y : H_flat Q f [(0,1,0,0,0)] = ent P Y := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map Prod.snd))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+  have s : H_flat Q f [(1,1,0,0,0)] = ent P (fun i => X i + Y i) := by
+    refine Eq.trans ?_ (ent_eq_of_same_law (law.map (fun p => p.1 + p.2)))
+    apply ent_eq_of_equiv; intro i _ j _; simp [obs,eval]
+
+  rw [← xy,← x,← y,← s]
+  have hr := v.last
+  have hk : 0 ≤ k := by linarith only [hr,v.large]
+  have hj := hk.trans v.right
+  linear_combination c + (289*k+312*j+299*r) * (a+b) + (666*k+728*j+702*r) * y2
+
+end Cuts
+namespace Tilt
+
+private theorem q7_join (H : Q7 P q) :
+    850677009 * H_flat P q [(1,0,0,0,0),(0,1,0,0,0)] ≤
+    584018742 * H_flat P q [(1,0,0,0,0)] + 76205502 * H_flat P q [(0,1,0,0,0)] +
+    304768713 * H_flat P q [(1,1,0,0,0)] + 177701118 * H_flat P q [(0,1,0,0,0),(0,0,1,0,0)] +
+    76197807 * (H_flat P q [(0,0,1,0,0),(1,1,0,0,0)] +
+      H_flat P q [(1,0,0,0,0),(0,1,0,0,0),(1,0,0,0,0),(0,0,1,0,0)] - H_flat P q [(1,1,-1,0,0)]) := by
+  have hh : Cuts.Admissible.{u} 11400 234491 233391 285 := by
+    refine ⟨?_, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
+    intro Ω α β γ δ P A B C D
+    have t := forty P A B C D
+    unfold T tilt poly at t
+    unfold Cuts.value Cuts.form
+    norm_num at t
+    linarith only [t]
+  have h := Cuts.q7_join hh H
+  norm_num at h
+  exact h
 
 private theorem q7_bound (H : Q7 P q) :
     850677009 * H_flat P q [(1,0,0,0,0),(0,1,0,0,0)] ≤

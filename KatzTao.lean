@@ -12,6 +12,68 @@ import KatzTao.Model
 import KatzTao.ThreeImproved
 import KatzTao.Six
 import KatzTao.Window
+import KatzTao.Double
+import KatzTao.Next
+import KatzTao.JointBarrier
+
+#check KatzTao.Double.four_slope
+#check KatzTao.Double.weighted_entropy
+#check KatzTao.Double.weighted_four
+#check KatzTao.Double.strict_four
+#print axioms KatzTao.Double.strict_four
+#print axioms KatzTao.Double.strict_entropy
+#print axioms KatzTao.Double.with_deletion
+#print axioms KatzTao.Double.weighted_entropy
+#print axioms KatzTao.Double.weighted_four
+#print axioms KatzTao.Double.four_slope
+#print axioms KatzTao.Double.gain
+#print axioms KatzTao.Double.weighted_injective
+#print axioms KatzTao.Double.entropy
+
+#check KatzTao.Flow.transport_joint
+#print axioms KatzTao.Flow.transport_joint
+#print axioms KatzTao.Flow.collisionTree
+
+#check C3b.Cuts.zhangYeung
+#check C3b.Cuts.exchange
+#check C3b.Cuts.weighted_entropy_inequality
+#check C3b.Cuts.c3b_real_upper_bound
+#check C3b.Cuts.c_all_abelian_upper_bound
+#print axioms C3b.exists_cond_copy
+#print axioms C3b.Cuts.zhangYeung
+#print axioms C3b.Cuts.step
+#print axioms C3b.Cuts.iterate
+#print axioms C3b.Cuts.exchange
+#print axioms C3b.Cuts.transfer
+#print axioms C3b.Cuts.graph
+#print axioms C3b.Cuts.fromZY
+#print axioms C3b.Cuts.zy_bound
+#print axioms C3b.Cuts.twice
+#print axioms C3b.Cuts.certificate
+#print axioms C3b.Cuts.weighted_entropy_inequality_diff_inj
+#print axioms C3b.Cuts.weighted_entropy_inequality
+#print axioms C3b.Cuts.weighted_entropy_inequality_universal
+#print axioms C3b.Cuts.c_all_abelian_upper_bound
+#print axioms C3b.Cuts.c3b_real_upper_bound
+#print axioms C3b.Cuts.gain
+
+#check KatzTao.Barrier.Joint.optimal
+#print axioms KatzTao.Barrier.Joint.bound
+#print axioms KatzTao.Barrier.Joint.both
+#print axioms KatzTao.Barrier.Joint.model
+#print axioms KatzTao.Barrier.Joint.optimal
+
+#check KatzTao.Barrier.Local.ordered
+#print axioms KatzTao.Barrier.Local.tests
+#print axioms KatzTao.Barrier.Local.small
+#print axioms KatzTao.Barrier.Local.large
+#print axioms KatzTao.Barrier.Local.edge
+#print axioms KatzTao.Barrier.Local.lift
+#print axioms KatzTao.Barrier.Local.old
+#print axioms KatzTao.Barrier.Local.ordered
+#print axioms KatzTao.Barrier.Local.sumProduct
+
+-- The triangle bound and its scalar model
 
 #check KatzTao.Triangle.four_slope
 #check KatzTao.Triangle.weighted_four

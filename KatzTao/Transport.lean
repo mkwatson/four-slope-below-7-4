@@ -10,15 +10,17 @@ open C3b
 namespace KatzTao.Flow
 variable {A B C D : Law} {l m n q : ℝ}
 
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 2200000
 
-theorem transport (F : Bridge A D l m n q) (U : Edge A B) (V : Edge A C)
+theorem transport_joint (F : Bridge A D l m n q) (U : Edge A B) (V : Edge A C)
     (hc : C.H ≤ n) :
     ∃ (I : Edge B C) (J : Edge B D),
       I.cost n ≤ U.cost n + V.cost n ∧
       J.cost n ≤ 2*U.cost n + 2*V.cost n + q ∧
       I.deficit n + J.deficit n + (l-n) ≤
-        U.deficit n + V.deficit n + U.cost n + J.cost n := by
+        U.deficit n + V.deficit n + U.cost n + J.cost n ∧
+      I.deficit n + J.deficit n + (l-n) ≤
+        U.deficit n + V.deficit n + U.cost n + V.cost n + I.cost n + q := by
   obtain ⟨P,h⟩ := glue (same U.fst V.fst)
   let a (p : U.Ω × V.Ω) := U.a p.1
   let d (p : U.Ω × V.Ω) := U.b p.1
@@ -151,7 +153,78 @@ theorem transport (F : Bridge A D l m n q) (U : Edge A B) (V : Edge A C)
       exact ⟨⟨⟨ia.symm.trans (w.2.1.trans ka),w.1.1.2⟩,
         w.1.1.1.1,by linarith only [w.1.2,w.2.2],w.1.1.1.2⟩,w.2⟩
   have last : ent R code ≤ ent R (O ⋈ₑ G) + J.S := sub R (O ⋈ₑ G) H
-  refine ⟨I,J,?_,?_,?_⟩ <;> simp only [Edge.cost,Edge.deficit] <;>
+  -- Read the same collision twice. In the second reading the two
+  -- displacements (f-e, a-e) are available on both sides.
+  have improved : I.deficit n + J.deficit n + (l-n) ≤
+      U.deficit n + V.deficit n + U.cost n + V.cost n + I.cost n + q := by
+    let AF (p : Z) := (a p.1.1,f p)
+    let BZ (p : Z) := (a p.1.2,d p.1.1)
+    let D₀ (p : Z) := (a p.1.1,a p.1.2,d p.1.1,e p)
+    let E₀ (p : Z) := (L p,f p)
+    let h₀ (p : Z) := F.D.a p.2-e p
+    let j₀ (p : Z) := f p-c p.1.2
+    let v₀ (p : Z) := v p.1.1
+    let S := v₀ ⋈ₑ j₀ ⋈ₑ h₀
+    have flip : ent R AF = ent R BZ := by
+      refine (j.entL (fun p => (a p.1,d p.2))).trans (Eq.trans ?_
+        (j.entL (fun p => (a p.2,d p.1))).symm)
+      exact ent_eq_of_same_law (r.swap.map (fun p => (a p.2,d p.1)))
+    have y₁ : ent R Y + ent R AF ≤ ent R (fun p => W p.1) + ent R E₀ := by
+      apply shared
+      all_goals
+        intro i hi k hk eq
+        obtain ⟨iu,ic,ia⟩ := data i hi
+        obtain ⟨ku,kc,ka⟩ := data k hk
+        simp only [AF,W,T,E₀,Y,L,f,pair,Prod.mk.injEq] at eq ⊢
+        grind only
+    have y₂ : ent R Y + ent R (H ⋈ₑ h₀) ≤ ent R D₀ + ent R S := by
+      apply shared
+      all_goals
+        intro i hi k hk eq
+        obtain ⟨iu,ic,ia⟩ := data i hi
+        obtain ⟨ku,kc,ka⟩ := data k hk
+        simp only [Y,W,T,H,h₀,D₀,S,v₀,j₀,v,f,e,pair,Prod.mk.injEq] at eq ⊢
+        grind only
+    have d₀ : ent R D₀ + ent R M ≤ ent R L + ent R (BZ ⋈ₑ H) := by
+      apply shared
+      all_goals
+        intro i hi k hk eq
+        obtain ⟨iu,ic,ia⟩ := data i hi
+        obtain ⟨ku,kc,ka⟩ := data k hk
+        simp only [D₀,M,L,BZ,H,f,e,pair,Prod.mk.injEq] at eq ⊢
+        grind only
+    have e₀ : ent R E₀ + ent R H ≤ ent R (f ⋈ₑ e) + ent R (H ⋈ₑ h₀) := by
+      apply shared
+      all_goals
+        intro i hi k hk eq
+        simp only [E₀,L,H,h₀,f,e,pair,Prod.mk.injEq] at eq ⊢
+        grind only
+    have s₀ : ent R S ≤ V.S + I.S + m := by
+      have hu₀ : ent R v₀ = V.S := (j.entL (fun t => v t.1)).trans ((r.entL v).trans hv)
+      have hi₀ : ent R j₀ = I.S :=
+        (j.entL (fun t => d t.2-c t.2)).trans (r.entR (fun t => d t-c t))
+      have hh₀ : ent R h₀ ≤ m := (j.entR (fun t => F.D.a t-F.D.b t)).le.trans F.short
+      linarith only [hu₀,hi₀,hh₀,sub R v₀ (j₀ ⋈ₑ h₀),sub R j₀ h₀,
+        show ent R S = ent R (v₀ ⋈ₑ j₀ ⋈ₑ h₀) from rfl]
+    rw [show ent R (fun p => W p.1) = ent Q W from j.entL W] at y₁
+    rw [show ent R L = F.D.J from j.entR (F.D.a ⋈ₑ F.D.b),
+      show ent R M = l from (j.entR (fun t => F.D.a t+F.D.b t)).trans F.mid] at d₀
+    rw [show ent R (f ⋈ₑ e) = J.J from rfl] at e₀
+    have twice : 2*ent R Y + l ≤ ent Q W + F.D.J + J.J + V.S + I.S + m := by
+      linarith only [y₁,y₂,d₀,e₀,s₀,flip,sub R BZ H]
+    simp only [Edge.cost,Edge.deficit]
+    linarith only [twice,yy,hT,low,F.seed,F.left,hc]
+  refine ⟨I,J,?_,?_,?_,improved⟩ <;> simp only [Edge.cost,Edge.deficit] <;>
     linarith only [first,hT,low,yy,key,second,cost,read,last,F.seed,F.left,hc]
+
+theorem transport (F : Bridge A D l m n q) (U : Edge A B) (V : Edge A C)
+    (hc : C.H ≤ n) :
+    ∃ (I : Edge B C) (J : Edge B D),
+      I.cost n ≤ U.cost n + V.cost n ∧
+      J.cost n ≤ 2*U.cost n + 2*V.cost n + q ∧
+      I.deficit n + J.deficit n + (l-n) ≤
+        U.deficit n + V.deficit n + U.cost n + J.cost n := by
+  obtain ⟨I,J,ci,cj,h,_⟩ := transport_joint F U V hc
+  exact ⟨I,J,ci,cj,h⟩
 
 end KatzTao.Flow

@@ -1,8 +1,10 @@
 EXIT=0
 replaying KatzTao.Record.Sampling
 replaying KatzTao.Record.Entropy
+replaying KatzTao.Record.Exchange
 replaying KatzTao.Record.Q7A
 replaying KatzTao.Record.Public
+replaying KatzTao.Record.CopyRules
 replaying KatzTao.Record.Certificate
 replaying KatzTao.Record.NonShannonCuts
 replaying KatzTao.Record.Selector
@@ -33,6 +35,7 @@ replaying KatzTao.Fixed.Splice
 replaying KatzTao.Fixed.Symmetric
 replaying KatzTao.Fixed.Direction
 replaying KatzTao.Fixed.Alternative
+replaying KatzTao.JointBarrier
 replaying KatzTao.Range
 replaying KatzTao.Diagonal
 replaying KatzTao.Six
@@ -46,6 +49,7 @@ replaying KatzTao.Short
 replaying KatzTao.Popular
 replaying KatzTao.Core
 replaying KatzTao.SameSum
+replaying KatzTao.Next
 replaying KatzTao.Midpoint
 replaying KatzTao.Cross
 replaying KatzTao.Channel
@@ -55,6 +59,7 @@ replaying KatzTao.Integer
 replaying KatzTao.Barrier
 replaying KatzTao.Symmetric
 replaying KatzTao.Window
+replaying KatzTao.Local
 replaying KatzTao.FourFlow
 replaying KatzTao.Strict
 replaying KatzTao.Ordered
@@ -62,4 +67,5 @@ replaying KatzTao.Pairing
 replaying KatzTao.Join
 replaying KatzTao.ThreeImproved
 replaying KatzTao.Three
+replaying KatzTao.Double
 replaying KatzTao

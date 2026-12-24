@@ -1,4 +1,98 @@
 EXIT=0
+KatzTao.Double.four_slope (E : Finset (ℝ × ℝ)) :
+  (Finset.image (fun p => p.1 - p.2) E).card ^ 2553 ≤
+    max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)
+        (max (Finset.image (fun p => p.1 + p.2) E).card (Finset.image (fun p => p.1 + 2 * p.2) E).card) ^
+      4466
+KatzTao.Double.weighted_entropy {Ω : Type} (P : C3b.FinProb Ω) (X Y : Ω → ℝ) :
+  (2553 * C3b.ent P fun i => X i - Y i) ≤
+    (1298 * C3b.ent P X + 1255 * C3b.ent P Y + 1271 * C3b.ent P fun i => X i + Y i) +
+      642 * C3b.ent P fun i => X i + 2 * Y i
+KatzTao.Double.weighted_four (E : Finset (ℝ × ℝ)) :
+  (Finset.image (fun p => p.1 - p.2) E).card ^ 2553 ≤
+    (Finset.image Prod.fst E).card ^ 1298 * (Finset.image Prod.snd E).card ^ 1255 *
+        (Finset.image (fun p => p.1 + p.2) E).card ^ 1271 *
+      (Finset.image (fun p => p.1 + 2 * p.2) E).card ^ 642
+KatzTao.Double.strict_four {E : KatzTao.Mid.Plane} (hn : Finset.Nonempty E) (hm : 1 < KatzTao.Mid.scale E) :
+  2553 * Real.log ↑(KatzTao.Mid.diffs E).card + 4 / ↑(KatzTao.Mid.scale E) ^ 3 ≤ 4466 * Real.log ↑(KatzTao.Mid.scale E)
+'KatzTao.Double.strict_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.strict_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.with_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.weighted_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.weighted_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.four_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.gain' does not depend on any axioms
+'KatzTao.Double.weighted_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Double.entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+KatzTao.Flow.transport_joint {A B C D : KatzTao.Flow.Law} {l m n q : ℝ} (F : KatzTao.Flow.Bridge A D l m n q)
+  (U : KatzTao.Flow.Edge A B) (V : KatzTao.Flow.Edge A C) (hc : C.H ≤ n) :
+  ∃ I J,
+    I.cost n ≤ U.cost n + V.cost n ∧
+      J.cost n ≤ 2 * U.cost n + 2 * V.cost n + q ∧
+        I.deficit n + J.deficit n + (l - n) ≤ U.deficit n + V.deficit n + U.cost n + J.cost n ∧
+          I.deficit n + J.deficit n + (l - n) ≤ U.deficit n + V.deficit n + U.cost n + V.cost n + I.cost n + q
+'KatzTao.Flow.transport_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Flow.collisionTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+C3b.Cuts.zhangYeung.{u} : C3b.Cuts.Valid 1 1 1 1
+C3b.Cuts.exchange.{u} {k p q r : ℝ} (h : C3b.Cuts.Valid k p q r) (hk : 0 ≤ k) (hp : 0 ≤ p) (hq : k + r ≤ q)
+  (hr : 0 ≤ r) :
+  C3b.Cuts.Valid (3 * k + 3 * q + r) (7 * k + 4 * p + 5 * q + 7 * r) (3 * k + 5 * q + 3 * r) (k + q + 3 * r)
+C3b.Cuts.weighted_entropy_inequality.{u} {Ω G : Type u} [AddCommGroup G] (P : C3b.FinProb Ω) (X Y : Ω → G) :
+  (48908630875 * C3b.ent P fun i => X i - Y i) ≤
+    33576995789 * C3b.ent P X + 33576995789 * C3b.ent P Y + 21903208200 * C3b.ent P fun i => X i + Y i
+C3b.Cuts.c3b_real_upper_bound (A B : Finset ℝ) (G : Finset (ℝ × ℝ)) (h : G ⊆ A ×ˢ B) :
+  ↑(Finset.image (fun p => p.1 - p.2) G).card ≤
+    ↑(max (max A.card B.card) (Finset.image (fun p => p.1 + p.2) G).card) ^ (89057199778 / 48908630875)
+C3b.Cuts.c_all_abelian_upper_bound.{u} {G : Type u} [AddCommGroup G] [DecidableEq G] (E : Finset (G × G)) :
+  ↑(Finset.image (fun p => p.1 - p.2) E).card ^ 48908630875 ≤
+      ↑(max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)
+            (Finset.image (fun p => p.1 + p.2) E).card) ^
+        89057199778 ∧
+    ↑(Finset.image (fun p => p.1 - p.2) E).card ≤
+      ↑(max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)
+            (Finset.image (fun p => p.1 + p.2) E).card) ^
+        (89057199778 / 48908630875)
+'C3b.exists_cond_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.zhangYeung' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.fromZY' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.zy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.weighted_entropy_inequality_diff_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.weighted_entropy_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.weighted_entropy_inequality_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.c_all_abelian_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.c3b_real_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C3b.Cuts.gain' does not depend on any axioms
+KatzTao.Barrier.Joint.optimal (r : ℝ) :
+  (∃ K,
+      ∀ (m l n q : ℝ) (R : ℝ → ℝ → Prop) (z : ℝ → ℝ),
+        (∀ (ε : ℝ), 0 ≤ ε → ε ≤ 1 → KatzTao.Barrier.Triangle.System m l n q ε R z) →
+          KatzTao.Barrier.Joint.Pair l n q R → KatzTao.Barrier.Local.Tests m l n q R → l ≤ r * m + K) ↔
+    4466 / 2553 ≤ r
+'KatzTao.Barrier.Joint.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Joint.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Joint.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Joint.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+KatzTao.Barrier.Local.ordered (r : ℝ) :
+  (∃ K,
+      ∀ (m l n q : ℝ) (R : ℝ → ℝ → Prop) (z : ℝ → ℝ),
+        (∀ (ε : ℝ), 0 ≤ ε → ε ≤ 1 → KatzTao.Barrier.Triangle.System m l n q ε R z) →
+          KatzTao.Barrier.Local.Tests m l n q R → l ≤ r * m + K) ↔
+    5152 / 2945 ≤ r
+'KatzTao.Barrier.Local.tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KatzTao.Barrier.Local.sumProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
 KatzTao.Triangle.four_slope (E : Finset (ℝ × ℝ)) :
   (Finset.image (fun p => p.1 - p.2) E).card ^ 2945 ≤
     max (max (Finset.image Prod.fst E).card (Finset.image Prod.snd E).card)

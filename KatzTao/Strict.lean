@@ -1,6 +1,6 @@
 module
 
-public import KatzTao.Triangle
+public import KatzTao.Double
 
 @[expose] public section
 /-! The two extreme cuts give a uniform finite correction. -/
@@ -88,7 +88,7 @@ private lemma hole {X S : Finset ℝ} (hne : X.Nonempty)
 
 end KatzTao.Ordered
 
-namespace KatzTao.Triangle
+namespace KatzTao.Double
 open Flow
 variable {Ω : Type} {M : ℕ}
 
@@ -101,7 +101,7 @@ theorem strict_entropy (P : FinProb Ω) (X Y : Ω → ℝ) (hm : 1 < M)
     (hx : (P.supp.image X).card ≤ M) (hy : (P.supp.image Y).card ≤ M)
     (hs : (P.supp.image fun i => X i+Y i).card ≤ M)
     (ht : (P.supp.image fun i => X i+2*Y i).card ≤ M) :
-    2945*ent P (X ⋈ₑ Y) + 4/(M:ℝ)^3 ≤ 5152*log M := by
+    2553*ent P (X ⋈ₑ Y) + 4/(M:ℝ)^3 ≤ 4466*log M := by
   let S i := X i + Y i
   have small (f : Ω → ℝ) (h : (P.supp.image f).card ≤ M) :
       ent P f ≤ log M :=
@@ -113,9 +113,10 @@ theorem strict_entropy (P : FinProb Ω) (X Y : Ω → ℝ) (hm : 1 < M)
   have raw := weighted_injective P X Y diff x le_rfl le_rfl t
   have one : 1 < (M:ℝ) := by exact_mod_cast hm
   have mp : 0 < (M:ℝ) := by linarith
-  have gap : 4/(M:ℝ)^3 ≤ 1451*(1/(360*(M:ℝ))) := by
+  have two : 2 ≤ (M:ℝ) := by exact_mod_cast (show 2 ≤ M from hm)
+  have gap : 4/(M:ℝ)^3 ≤ 1255*(1/(360*(M:ℝ))) := by
     field_simp
-    nlinarith only [one,sq_nonneg ((M:ℝ)-1)]
+    nlinarith only [two,sq_nonneg ((M:ℝ)-2)]
   rcases Ordered.regular P Y hm hy with smallY|⟨fullY,py⟩
   · unfold S at z
     linarith only [smallY,gap,raw,z]
@@ -177,6 +178,35 @@ theorem strict_entropy (P : FinProb Ω) (X Y : Ω → ℝ) (hm : 1 < M)
       rwa [show -(-X i + -Y i) = S i by unfold S; ring,e]
     have e : r^2*r ≤ L.loss := mul_le_mul (pow_le_pow_left₀ rp a _) b rp (sq_nonneg _)
     linarith only [main,e,save,K.pos]
+
+theorem strict_four {E : Mid.Plane} (hn : E.Nonempty) (hm : 1 < Mid.scale E) :
+    2553*log (Mid.diffs E).card + 4/(Mid.scale E : ℝ)^3 ≤ 4466*log (Mid.scale E) := by
+  obtain ⟨F,_,g,h⟩ := Mid.transversal E
+  have he : F.Nonempty := card_pos.mp (h.symm ▸ card_pos.mpr (hn.image _))
+  let P := uniform F he
+  have e := strict_entropy P Prod.fst Prod.snd hm
+    (fun _ hi _ hj eq => Prod.ext_iff.mp (g.diff hi hj eq)) g.x g.y g.s g.t
+  have u : ent P (Prod.fst ⋈ₑ Prod.snd) = log F.card := uniform_id F he
+  rwa [u,h] at e
+
+end KatzTao.Double
+
+namespace KatzTao.Triangle
+open Flow
+variable {Ω : Type} {M : ℕ}
+
+/-- For every nontrivial scale one may keep a numerical deletion term. -/
+theorem strict_entropy (P : FinProb Ω) (X Y : Ω → ℝ) (hm : 1 < M)
+    (diff : ∀ i ∈ P.supp, ∀ j ∈ P.supp, X i-Y i = X j-Y j →
+      X i = X j ∧ Y i = Y j)
+    (hx : (P.supp.image X).card ≤ M) (hy : (P.supp.image Y).card ≤ M)
+    (hs : (P.supp.image fun i => X i+Y i).card ≤ M)
+    (ht : (P.supp.image fun i => X i+2*Y i).card ≤ M) :
+    2945*ent P (X ⋈ₑ Y) + 4/(M:ℝ)^3 ≤ 5152*log M := by
+  have gap := Double.strict_entropy P X Y hm diff hx hy hs ht
+  have nonneg : 0 ≤ log M := log_nonneg (by exact_mod_cast hm.le)
+  have pos : (0:ℝ) ≤ 4/(M:ℝ)^3 := by positivity
+  linarith only [gap,nonneg,pos]
 
 theorem strict_four {E : Mid.Plane} (hn : E.Nonempty) (hm : 1 < Mid.scale E) :
     2945*log (Mid.diffs E).card + 4/(Mid.scale E : ℝ)^3 ≤ 5152*log (Mid.scale E) := by

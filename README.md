@@ -1,51 +1,49 @@
 # The four-slope sum–difference problem
 
-**PROVED in Lean.** Let $E$ be a finite subset of the real plane. Write $X,Y,S,T,D$ for the numbers of values of $x,y,x+y,x+2y,x-y$ on $E$, respectively. Put $M_4=\max(X,Y,S,T)$. The main theorem [`KatzTao.Triangle.four_slope`](KatzTao/Triangle.lean) gives
+**PROVED in Lean.** Let $E$ be a finite subset of the real plane. Write $X,Y,S,T,D$ for the numbers of values of $x,y,x+y,x+2y,x-y$ on $E$, respectively. Put $M_4=\max(X,Y,S,T)$. The main theorem [`KatzTao.Double.four_slope`](KatzTao/Double.lean) gives
 
 $$
-D^{2945}\le M_4^{5152},\qquad
-C_{3c}\le\frac{5152}{2945}=\frac74-\frac7{11780}<\frac{5250}{3001}.
+D^{2553}\le M_4^{4466},\qquad
+C_{3c}\le\frac{4466}{2553}=\frac74-\frac7{10212}<\frac{5152}{2945}.
 $$
 
-The constant is one. For $M_4>1$, [`Triangle.strict_four`](KatzTao/Strict.lean) gives $2945\log D+4/M_4^3\le5152\log M_4$. The [weighted bounds](KatzTao/Triangle.lean) keep the four projections separate. The second holds for every finitely supported joint law of real $x,y$.
+The constant is one. For $M_4>1$, [`Double.strict_four`](KatzTao/Strict.lean) gives $2553\log D+4/M_4^3\le4466\log M_4$. The [weighted bounds](KatzTao/Double.lean) keep the four projections separate. The second holds for every finitely supported joint law of real $x,y$.
 
 $$
 \begin{aligned}
-D^{2945}&\le X^{1494}Y^{1451}S^{1467}T^{740},\\
-2945H(x-y)&\le1494H(x)+1451H(y)+1467H(x+y)+740H(x+2y).
+D^{2553}&\le X^{1298}Y^{1255}S^{1271}T^{642},\\
+2553H(x-y)&\le1298H(x)+1255H(y)+1271H(x+y)+642H(x+2y).
 \end{aligned}
 $$
 
-**NUMERICAL.** The exponent is $1.749405772496$ to twelve decimal places.
+**NUMERICAL.** The exponent falls from $1.749405772496$ to $1.749314531923$.
 
-[Read the paper](PAPER2.md) ([PDF](PAPER2.pdf)). Sections 2–5 prove the [3c bound](https://teorth.github.io/optimizationproblems/constants/3c.html). Section 6 proves optimality for the ordered crossing rules.
+[Read the paper](PAPER2.md) ([PDF](PAPER2.pdf)). Sections 2–5 prove the [3c bound](https://teorth.github.io/optimizationproblems/constants/3c.html). Section 6 identifies the limits of the argument.
 
-## Why the triangle helps
+## Reading one collision twice
 
-**PROVED.** Choose one point per difference. The [crossing](KatzTao/Cross.lean) produces three labels $b,c,e$. The decoder pays for the triple and for a separate displacement with the law of $b-e$. The pairs $(b-c,e-c)$ and $(b,e)$ both determine $b-e$. Together they recover the triple. Submodularity therefore gives
+**PROVED.** Choose one point per difference. Seven [triangle crossings](KatzTao/Cross.lean) produce eight pairs of labels. The gain comes when we combine these pairs. Join $(a,d)$ and $(a,c)$ over $a$. Draw a conditionally independent copy $(b,f,c)$ of $(a,d,c)$ given $(a-d,c)$, so $a-d=b-f$. Attach the initial pair $(a,e)$ over $a$. The two outputs are $(d,c)$ and $(f,e)$.
 
-$$
-H(b,c,e)+H(b-e)\le H(b,e)+H(b-c)+H(e-c).
-$$
+The [first estimate](KatzTao/Transport.lean) reads $a+e=b+d-(f-e)$. The second also uses $f-e=(f-c)-(a-c)+(a-e)$. Exchangeability identifies the laws of $(a,f)$ and $(b,d)$. When we add the two entropy counts for the full sample, these terms cancel. For input costs $t,u$ and $q=7\log M_4-4\log D$ on a nonempty graph, the charge drops from $3t+2u+q$ to $2t+2u+q$. Across the [seven pairings](KatzTao/Double.lean) this saves $98q$.
 
-This pays for the extra displacement in full. In the equal-bound case put $q=7\log M_4-4\log D$ for a nonempty graph. The new estimate saves $q$ at each of [seven crossings](KatzTao/Tree.lean). The power bound holds with all deletions set to zero. [Order](KatzTao/Deletion.lean) gives the finite correction by ruling out pairs of observations at the extreme ordinates.
-
-**PROVED.** The exponent $5152/2945$ is sharp for the [specified scalar rules](KatzTao/Limit.lean), even allowing an additive constant in the logarithmic bound and a fresh deletion credit in $[0,1]$ at every crossing. [`Barrier.Triangle.optimal` and `simultaneous`](KatzTao/Model.lean) construct abstract states satisfying all these rules. They give no lower bound on $C_{3c}$.
+The proof uses conditional copies and Shannon inequalities. The [scalar model](KatzTao/JointBarrier.lean) shows that $4466/2553$ is sharp for the rules in Section 6 with both estimates imposed on the same outputs. This gives no lower bound on $C_{3c}$.
 
 ## Three projections (3b)
 
-**PROVED.** Put $M_3=\max(X,Y,S)$. For any finite graph in an abelian group, [`C3b.Tilt.c_all_abelian_upper_bound`](KatzTao/ThreeImproved.lean) gives
+**PROVED.** Put $M_3=\max(X,Y,S)$. For every finite graph in an abelian group, [`C3b.Cuts.c_all_abelian_upper_bound`](KatzTao/Next.lean) gives
 
 $$
-D^{283559003}\le M_3^{516329538},\qquad
-\frac{516329538}{283559003}<\frac{5435582}{2985125}.
+D^{48908630875}\le M_3^{89057199778},\qquad
+C_{3b}\le\frac{89057199778}{48908630875}<\frac{516329538}{283559003}<\frac{5435582}{2985125}.
 $$
 
-There is no condition on $T$. The proof changes two coefficients in a [four-variable entropy inequality](KatzTao/Record/Tilt.lean) and reweights the [seven-vertex certificate](KatzTao/Record/Certificate.lean).
+Here there is no hypothesis on $T$. We change one of the two non-Shannon inequalities in the [seven-vertex certificate](KatzTao/Record/Certificate.lean). The [one-copy rule and Zhang–Yeung inequality](KatzTao/Record/CopyRules.lean) and the [three-copy rule](KatzTao/Record/Exchange.lean) are proved for finite laws. Starting with Zhang–Yeung already improves the [earlier bound](KatzTao/ThreeImproved.lean). Starting with $E_{15}$ from [Appendix A](PAPER2.md#appendix-a-the-four-variable-inequalities) gives the displayed fraction.
 
-**NUMERICAL.** The gain over the [listed provisional fraction](https://github.com/teorth/optimizationproblems/blob/main/constants/3b.md) is only $6.17\times10^{-10}$. The exponents are approximately $1.820889241877$ and $1.820889242494$, respectively. The comparison uses the fractions before rounding.
+Earlier uses of non-Shannon inequalities include [Kleinwaks on 3a](https://github.com/kleinwaks/sum-difference), [Tomar on 3b](https://www.mefyi.com/papers/sum-difference-exponents/sum-difference-exponents.pdf) and the [C3bRecord proof of 3b](KatzTao/Record/NonShannonCuts.lean).
 
-**PROVED.** Over the reals, [`Ordered.strict_tilted`](KatzTao/ThreeImproved.lean) gives a further finite correction for $M_3>1$. The smaller exponent $1340540/736250$ in [`Triangle.three_conditional`](KatzTao/Triangle.lean) requires $T^{250}\le M_3^{321}$. The earlier [diagonal estimate](KatzTao/Three.lean) still gives [an exponent of $1.820887$ for $M_3\le65536$](KatzTao/Range.lean).
+**NUMERICAL.** The exponent is about $1.820889241525$, an improvement of $3.52\times10^{-10}$ over $516329538/283559003$.
+
+**PROVED.** Over the reals, [`Ordered.strict_tilted`](KatzTao/ThreeImproved.lean) gives a finite correction at $516329538/283559003$ for $M_3>1$. The smaller exponent $1340540/736250$ in [`Triangle.three_conditional`](KatzTao/Triangle.lean) requires $T^{250}\le M_3^{321}$. The earlier [diagonal estimate](KatzTao/Three.lean) still gives [an exponent of $1.820887$ for $M_3\le65536$](KatzTao/Range.lean).
 
 ## Integer sumsets
 
@@ -71,7 +69,7 @@ takes at most $M$ values. Then [`Six.six_vector`](KatzTao/Six.lean) gives $D^{44
 
 ## Earlier four-slope bounds
 
-**PROVED.** The [first paper](PROOF.md) ([PDF](PAPER.pdf)) gives the counting proofs of [$2140/1223$](KatzTao/Power.lean) and [$7446/4255$](KatzTao/Short.lean). The [one-edge crossing](KatzTao/Exponents.lean) gives $1489/851$, sharp for the [earlier rules](KatzTao/Closure.lean). Keeping two outputs gives [$5250/3001$](KatzTao/Ordered.lean). The [first split](KatzTao/Tree.lean) already excludes the model that attains $1489/851$.
+**PROVED.** The [first paper](PROOF.md) ([PDF](PAPER.pdf)) gives the counting proofs of [$2140/1223$](KatzTao/Power.lean) and [$7446/4255$](KatzTao/Short.lean). The [one-edge crossing](KatzTao/Exponents.lean) gives $1489/851$, sharp for the [earlier rules](KatzTao/Closure.lean). Keeping two outputs gives [$5250/3001$](KatzTao/Ordered.lean). Charging the three sides of the [triangle](KatzTao/Triangle.lean) gives $5152/2945$, sharp for the [ordered rules](KatzTao/Model.lean) with only the first midpoint estimate. The [first split](KatzTao/Tree.lean) already excludes the model that attains $1489/851$.
 
 ## Verification
 
@@ -84,12 +82,12 @@ lake env lean KatzTao.lean
 lake env leanchecker -v KatzTao
 ```
 
-The [axiom report](audit.log) covers 91 declarations and lists only `propext`, `Classical.choice` and `Quot.sound`. The [kernel log](kernel.log) records replay of all 64 local modules.
+The [axiom report](audit.log) covers 131 declarations and lists only `propext`, `Classical.choice` and `Quot.sound`. The [kernel log](kernel.log) records replay of all 70 local modules.
 
 ## Credits and license
 
 The label $x-y+y'$ for a partner $(x',y')$ of equal sum appears in [Bronder's manuscript, Section 4](https://github.com/Aargau/katz-tao-four-slope/blob/main/paper/katz_tao_four_slope.tex).
 
-[The entropy library and seven-vertex certificate](KatzTao/Record) adapt the [C3bRecord contributors' Lean sources at `f1fde600`](https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125/tree/f1fde600a40895638dd1fa5d4051adcf8f8f33b1) under the [MIT license](KatzTao/Record/LICENSE). The adaptation retains joint observations and adds the new four-variable inequality and its certificate. The rest of the repository is licensed under [Apache 2.0](LICENSE).
+[The entropy library and seven-vertex certificate](KatzTao/Record) adapt the [C3bRecord contributors' Lean sources at `f1fde600`](https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125/tree/f1fde600a40895638dd1fa5d4051adcf8f8f33b1) under the [MIT license](KatzTao/Record/LICENSE). The adaptation retains joint observations and adds the copy rules and the corresponding certificate weights. The rest of the repository is licensed under [Apache 2.0](LICENSE).
 
 This work was produced with AI assistance under Mark Watson's direction. The results are machine-checked in Lean. The work has not been peer reviewed.
